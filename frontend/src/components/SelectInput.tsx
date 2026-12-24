@@ -1,5 +1,4 @@
 import React from "react";
-import "../styles/Auth.css";
 
 const SelectInput = ({ registerProps, error }) => {
   return (

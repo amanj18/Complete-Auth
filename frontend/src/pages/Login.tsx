@@ -1,7 +1,6 @@
 import React, { useContext } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { FaEnvelope, FaLock } from "react-icons/fa";
-import "../styles/Auth.css";
 import { AppContent } from "../context/AppContext";
 import FloatAnimation from "../components/FloatAnimation";
 import { toast } from "react-toastify";

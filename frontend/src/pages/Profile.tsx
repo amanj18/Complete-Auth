@@ -4,8 +4,6 @@ import { toast } from "react-toastify";
 import Button from "../components/Button";
 import { AppContent } from "../context/AppContext";
 import { useEditProfileMutation } from "../store/api/authApi";
-import "../styles/Auth.css"; 
-import "../styles/Profile.css"; 
 import FloatAnimation from "../components/FloatAnimation";
 import Navbar from "../components/Navbar";
 

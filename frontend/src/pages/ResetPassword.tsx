@@ -1,5 +1,4 @@
 import React, { useState, useContext } from "react";
-import "../styles/ResetPassword.css";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useForm } from "react-hook-form";

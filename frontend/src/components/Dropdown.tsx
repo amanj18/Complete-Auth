@@ -42,7 +42,7 @@ const UserDropdown = ({
 
   const handleLogout = async () => {
     try {
-      const data = await logout().unwrap();
+      const data = await logout(undefined).unwrap();
       if (data.success) {
         setIsLoggedIn(false);
         setUserData(null);
@@ -55,7 +55,7 @@ const UserDropdown = ({
 
   const handleVerifyOtp = async () => {
     try {
-      const data = await sendVerifyOtp().unwrap();
+      const data = await sendVerifyOtp(undefined).unwrap();
       if (data.success) {
         toast.success(data.message || "Verification email sent");
         navigate("/email-verify");

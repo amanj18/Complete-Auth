@@ -1,5 +1,4 @@
-import React from "react";
-import "../styles/Auth.css"; // Reuse existing styles
+import React from "react"; // Reuse existing styles
 
 const getPasswordStrength = (password) => {
   if (!password) return 0;

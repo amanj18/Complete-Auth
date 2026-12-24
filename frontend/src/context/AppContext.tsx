@@ -1,17 +1,18 @@
-import { createContext, useState, useEffect } from "react";
+import { createContext, useState, useEffect, ReactNode } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { fetchWithLoading } from "../common/fetchWithLoading";
+import { AppContextType, UserData } from "../types";
 
-export const AppContent = createContext();
+export const AppContent = createContext<AppContextType>({} as AppContextType);
 
-export const AppContextProvider = ({ children }) => {
+export const AppContextProvider = ({ children }: { children: ReactNode }) => {
   axios.defaults.withCredentials = true; // Ensure cookies are sent with requests
 
   const backendUrl =
     import.meta.env.VITE_API_BACKEND_URL_1 || "http://localhost:5000";
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userData, setUserData] = useState(null);
+  const [userData, setUserData] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
 
   const getAuthState = async () => {

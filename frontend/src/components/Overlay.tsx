@@ -1,5 +1,4 @@
-import React from "react";
-import "../styles/Overlay.css"; // Ensure you have the appropriate styles for the overlay
+import React from "react"; // Ensure you have the appropriate styles for the overlay
 import { FaTimes } from "react-icons/fa";
 
 const OverlayPopup = ({ isOpen, onClose, children, title }) => {
