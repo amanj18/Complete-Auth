@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useContext } from "react";
+import { useState, useEffect, useContext } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import Button from "../components/Button";
 import { AppContent } from "../context/AppContext";
-import "../styles/Auth.css"; // ✅ Reuse signup/login styles
-import "../styles/Profile.css"; // ✅ Append only extra styles if needed
+import "../styles/Auth.css"; 
+import "../styles/Profile.css"; 
 import FloatAnimation from "../components/FloatAnimation";
 import Navbar from "../components/Navbar";
 

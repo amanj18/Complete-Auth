@@ -8,11 +8,11 @@ const Header = () => {
   const { userData, isLoggedIn } = useContext(AppContent);
   const navigate = useNavigate();
 
-  const handleChatNavigation = () => {
+  const handleGetStarted = () => {
     if (!isLoggedIn) {
       navigate("/login");
     } else {
-      navigate("/chat");
+      navigate("/profile");
     }
   };
 
@@ -35,8 +35,8 @@ const Header = () => {
         Discover powerful features to help you build, manage, and grow your
         applications with ease. Let’s get you started on something amazing!
       </p>
-      <button className="header__button" onClick={handleChatNavigation}>
-        {isLoggedIn ? "Start Chat" : "Login to Chat"}
+      <button className="header__button" onClick={handleGetStarted}>
+        {isLoggedIn ? "Go to Profile" : "Get Started"}
       </button>
     </header>
   );

@@ -28,7 +28,7 @@ const Navbar = () => {
   return (
     <nav className="navbar">
       <div className="navbar__logo">
-        MyLogo
+        Ping Me
         <img src={logo} alt="logo" className="navbar__logo-img" />
       </div>
 

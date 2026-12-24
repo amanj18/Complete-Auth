@@ -16,7 +16,6 @@ import { signupSchema } from "../common/formValidation";
 import AuthInput from "../components/AuthInput";
 import AuthButton from "../components/Button";
 import PasswordStrengthMeter from "../components/PassStrengthMeter";
-import SelectInput from "../components/SelectInput";
 import Navbar from "../components/Navbar";
 
 const Signup = () => {
@@ -112,11 +111,6 @@ const Signup = () => {
               registerProps={register("confirmPassword")}
               error={errors.confirmPassword?.message}
             />
-
-            {/* <SelectInput
-              registerProps={register("gender")}
-              error={errors.gender?.message}
-            /> */}
 
             <AuthButton text={TEXT.SIGNUP} />
 

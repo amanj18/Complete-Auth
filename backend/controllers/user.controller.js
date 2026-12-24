@@ -1,7 +1,5 @@
 import User from "../models/user.models.js";
 import bcrypt from "bcryptjs";
-import genTokenAndSetCookie from "../utils/genToken.js";
-import { createMailOptions, sendEmail } from "../utils/mailer.js";
 
 export const getUserData = async (req, res) => {
   try {

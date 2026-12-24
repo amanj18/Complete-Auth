@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from "react";
 import { FaCheckCircle, FaSignOutAlt, FaEdit, FaHome } from "react-icons/fa";
 import { RiDeleteBinFill } from "react-icons/ri";
 import { useNavigate, useLocation } from "react-router-dom";
-import { IoChatboxEllipses } from "react-icons/io5";
 import { AppContent } from "../context/AppContext";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -106,15 +105,6 @@ const UserDropdown = ({
             }}
           >
             <FaHome className="navbar__dropdown-icon" /> Home
-          </button> )}
-          {location.pathname !== "/chat" && (<button
-            className="navbar__dropdown-item"
-            onClick={() => {
-              setDropdownOpen(false);
-              navigate("/chat");
-            }}
-          >
-            <IoChatboxEllipses className="navbar__dropdown-icon" /> Message
           </button> )}
           {!userData.isAccountVerified && location.pathname !== "/email-verify" && (
             <button className="navbar__dropdown-item" onClick={handleVerifyOtp}>
