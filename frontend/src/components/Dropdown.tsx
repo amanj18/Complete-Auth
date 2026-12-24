@@ -156,22 +156,29 @@ const UserDropdown = ({
         }}
         title="Delete Account"
       >
-        <form onSubmit={handleDeleteAccount} className="auth__form">
-          <label className="auth__label">Enter your password to confirm:</label>
-          <div className="auth__field auth__field--column">
+        <form onSubmit={handleDeleteAccount} className="space-y-5">
+          <div>
+            <label
+              htmlFor="delete-account-password"
+              className="mb-2 block text-sm font-medium text-white/85"
+            >
+              Enter your password to confirm:
+            </label>
             <input
+              id="delete-account-password"
               type="password"
               value={deletePassword}
               onChange={(e) => setDeletePassword(e.target.value)}
               required
               placeholder="Password"
+              className="box-border w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/50 focus:border-red-400 focus:ring-2 focus:ring-red-400/30"
             />
           </div>
 
           <button
             type="submit"
             disabled={deleteLoading}
-            className="auth__button auth__button--danger"
+            className="w-full rounded-lg bg-red-600 px-4 py-3 font-semibold text-white transition-colors hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {deleteLoading ? "Deleting..." : "Delete Account"}
           </button>
