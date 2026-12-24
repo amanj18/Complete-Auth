@@ -56,10 +56,10 @@ const EmailVerify = () => {
     <>
       <FloatAnimation />
       <Navbar />
-      <div className="verify">
-        <div className="verify__container">
-          <h1 className="verify__title">{TEXT.VERIFY_EMAIL_TITLE}</h1>
-          <p className="verify__subtitle">{TEXT.VERIFY_EMAIL_SUBTITLE}</p>
+      <div className="relative z-10 flex items-center justify-center min-h-[calc(100vh-80px)] px-4 py-8">
+        <div className="w-full max-w-md rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-8 shadow-2xl text-center">
+          <h1 className="text-2xl font-bold text-white mb-2">{TEXT.VERIFY_EMAIL_TITLE}</h1>
+          <p className="text-sm text-white/70 mb-6">{TEXT.VERIFY_EMAIL_SUBTITLE}</p>
 
           <form onSubmit={handleSubmit(onSubmit)}>
             <OtpInputGroup

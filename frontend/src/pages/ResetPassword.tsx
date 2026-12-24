@@ -111,10 +111,10 @@ const ResetPassword = () => {
     <>
       <FloatAnimation />
       <Navbar />
-      <div className="auth">
-        <div className="auth__container">
-          <h1 className="auth__title">{TEXT.RESET_PASSWORD_TITLE}</h1>
-          <p className="auth__subtitle">{TEXT.RESET_PASSWORD_SUBTITLE}</p>
+      <div className="relative z-10 flex items-center justify-center min-h-[calc(100vh-80px)] px-4 py-8">
+        <div className="w-full max-w-md rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-8 shadow-2xl">
+          <h1 className="text-2xl font-bold text-white text-center mb-2">{TEXT.RESET_PASSWORD_TITLE}</h1>
+          <p className="text-sm text-white/70 text-center mb-6">{TEXT.RESET_PASSWORD_SUBTITLE}</p>
 
           {step === 1 && (
             <form onSubmit={handleEmailSubmit(handleSendOtp)}>

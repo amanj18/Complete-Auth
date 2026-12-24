@@ -87,51 +87,61 @@ const UserDropdown = ({
   };
 
   return (
-    <div className="navbar__user" ref={dropdownRef}>
+    <div className="relative" ref={dropdownRef}>
       <button
-        className="navbar__avatar"
+        className="w-10 h-10 rounded-full bg-white text-[#06283d] font-bold flex items-center justify-center shadow-md hover:scale-105 transition-transform cursor-pointer"
         onClick={() => setDropdownOpen((prev) => !prev)}
       >
         {userData?.name ? userData.name[0].toUpperCase() : ""}
       </button>
       {dropdownOpen && (
-        <div className="navbar__dropdown">
-          {location.pathname !== "/" && (<button
-            className="navbar__dropdown-item"
-            onClick={() => {
-              setDropdownOpen(false);
-              navigate("/");
-            }}
-          >
-            <FaHome className="navbar__dropdown-icon" /> Home
-          </button> )}
+        <div className="absolute right-0 mt-2 w-48 rounded-xl bg-white text-gray-800 shadow-xl py-2 z-50 border border-gray-100">
+          {location.pathname !== "/" && (
+            <button
+              className="w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-gray-100 transition-colors cursor-pointer text-left"
+              onClick={() => {
+                setDropdownOpen(false);
+                navigate("/");
+              }}
+            >
+              <FaHome className="text-blue-600" /> Home
+            </button>
+          )}
           {!userData.isAccountVerified && location.pathname !== "/email-verify" && (
-            <button className="navbar__dropdown-item" onClick={handleVerifyOtp}>
-              <FaCheckCircle className="navbar__dropdown-icon" />
+            <button
+              className="w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-gray-100 transition-colors cursor-pointer text-left"
+              onClick={handleVerifyOtp}
+            >
+              <FaCheckCircle className="text-green-600" />
               Verify Email
             </button>
           )}
-          {location.pathname !== "/profile" && (<button
-            className="navbar__dropdown-item"
-            onClick={() => {
-              setDropdownOpen(false);
-              navigate("/profile");
-            }}
-          >
-            <FaEdit className="navbar__dropdown-icon" /> Edit Profile
-          </button> )}
+          {location.pathname !== "/profile" && (
+            <button
+              className="w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-gray-100 transition-colors cursor-pointer text-left"
+              onClick={() => {
+                setDropdownOpen(false);
+                navigate("/profile");
+              }}
+            >
+              <FaEdit className="text-blue-600" /> Edit Profile
+            </button>
+          )}
           <button
-            className="navbar__dropdown-item"
+            className="w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-red-50 text-red-600 transition-colors cursor-pointer text-left"
             onClick={() => {
               setDropdownOpen(false);
               setShowDeleteOverlay(true);
             }}
           >
-            <RiDeleteBinFill className="navbar__dropdown-icon" />
+            <RiDeleteBinFill />
             Delete Account
           </button>
-          <button className="navbar__dropdown-item" onClick={handleLogout}>
-            <FaSignOutAlt className="navbar__dropdown-icon" />
+          <button
+            className="w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-gray-100 transition-colors cursor-pointer text-left"
+            onClick={handleLogout}
+          >
+            <FaSignOutAlt className="text-gray-600" />
             Logout
           </button>
         </div>

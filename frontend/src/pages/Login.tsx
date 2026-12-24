@@ -52,10 +52,10 @@ const Login = () => {
    <>
       <FloatAnimation />
       <Navbar />
-      <div className="auth">
-        <div className="auth__container">
-          <h1 className="auth__title">{TEXT.LOGIN_TITLE}</h1>
-          <p className="auth__subtitle">{TEXT.LOGIN_SUBTITLE}</p>
+      <div className="relative z-10 flex items-center justify-center min-h-[calc(100vh-80px)] px-4 py-8">
+        <div className="w-full max-w-md rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-8 shadow-2xl">
+          <h1 className="text-2xl font-bold text-white text-center mb-2">{TEXT.LOGIN_TITLE}</h1>
+          <p className="text-sm text-white/70 text-center mb-6">{TEXT.LOGIN_SUBTITLE}</p>
 
           <form className="auth__form" onSubmit={handleSubmit(onSubmit)}>
             <AuthInput
@@ -74,7 +74,7 @@ const Login = () => {
               error={errors.password?.message}
             />
 
-            <div className="auth__forgot">
+            <div className="text-xs text-blue-300 hover:text-blue-200 cursor-pointer text-right mb-4">
               <button
                 type="button"
                 onClick={() => navigate("/reset-password")}
@@ -85,9 +85,9 @@ const Login = () => {
 
             <Button text={TEXT.LOGIN} />
 
-            <p className="auth__footer">
-              {TEXT.DONT_HAVE_ACCOUNT}
-              <Link to="/signup" className="auth__switch">
+            <p className="text-sm text-white/75 text-center mt-4">
+              {TEXT.DONT_HAVE_ACCOUNT}{" "}
+              <Link to="/signup" className="text-blue-300 hover:text-blue-200 font-medium underline ml-1">
                 {TEXT.SIGNUP}
               </Link>
             </p>
