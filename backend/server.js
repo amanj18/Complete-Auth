@@ -15,16 +15,22 @@ if (process.env.NODE_ENV === "production") {
   app.set("trust proxy", 1); // needed for secure cookies on Render
 }
 
-// ✅ Allow exact origins (match your deployed frontend)
-const allowedOrigins = [
+const configuredOrigins = process.env.FRONTEND_ORIGINS
+  ? process.env.FRONTEND_ORIGINS.split(",")
+      .map((origin) => origin.trim())
+      .filter(Boolean)
+  : [];
+
+const allowedOrigins = new Set([
   'http://localhost:5173',
   'https://complete-auth-check.vercel.app',
-  'https://complete-auth-jp9tdocig-amanjais160-8974s-projects.vercel.app' // add your preview build too
-];
+  'https://complete-auth-jp9tdocig-amanjais160-8974s-projects.vercel.app',
+  ...configuredOrigins,
+]);
 
 app.use(cors({
   origin: function (origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (!origin || allowedOrigins.has(origin)) {
       callback(null, true);
     } else {
       callback(new Error(`CORS blocked for origin: ${origin}`));
