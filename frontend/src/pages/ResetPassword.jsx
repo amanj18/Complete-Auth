@@ -11,7 +11,10 @@ import {
   otpSchema,
   resetPasswordSchema,
 } from "../common/formValidation";
-import { sendResetOtp, resetPassword } from "../api/auth";
+import {
+  useSendResetOtpMutation,
+  useResetPasswordMutation,
+} from "../store/api/authApi";
 import { TEXT } from "../config/constant";
 
 import AuthInput from "../components/AuthInput";
@@ -22,8 +25,9 @@ import FloatAnimation from "../components/FloatAnimation";
 import Navbar from "../components/Navbar";
 
 const ResetPassword = () => {
-  const { backendUrl } = useContext(AppContent);
   const navigate = useNavigate();
+  const [sendResetOtp] = useSendResetOtpMutation();
+  const [resetPassword] = useResetPasswordMutation();
 
   const [step, setStep] = useState(1);
   const [email, setEmail] = useState("");
@@ -63,13 +67,13 @@ const ResetPassword = () => {
 
   const handleSendOtp = async (data) => {
     try {
-      const { data: res } = await sendResetOtp(backendUrl, data.email);
+      const res = await sendResetOtp(data.email).unwrap();
       if (!res.success) return toast.error(res.message || "Failed to send OTP");
       toast.success(res.message || "OTP sent successfully");
       setEmail(data.email);
       setStep(2);
     } catch (error) {
-      toast.error(error.message || "Error sending OTP");
+      toast.error(error?.data?.message || "Error sending OTP");
     }
   };
 
@@ -92,7 +96,7 @@ const ResetPassword = () => {
         confirmNewPassword: data.confirmPassword,
       };
 
-      const { data: res } = await resetPassword(backendUrl, payload);
+      const res = await resetPassword(payload).unwrap();
       if (res.success) {
         toast.success(res.message || "Password reset successfully");
         navigate("/login");
@@ -100,7 +104,7 @@ const ResetPassword = () => {
         toast.error(res.message || "Failed to reset password");
       }
     } catch (error) {
-      toast.error(error.response?.data?.message || "Reset failed");
+      toast.error(error?.data?.message || "Reset failed");
     }
   };
 

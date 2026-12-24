@@ -53,7 +53,8 @@
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 8px;
   background: rgba(0, 0, 0, 0.3); /* Darker for contrast */
-  color: #fff; /* White text */
+  color: #fff !important; /* White text */
+  -webkit-text-fill-color: #fff !important;
   caret-color: #fff;
   transition: border-color 0.3s ease, background 0.3s ease;
 }

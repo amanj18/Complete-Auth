@@ -2,10 +2,13 @@ import React, { useState, useRef, useEffect } from "react";
 import { FaCheckCircle, FaSignOutAlt, FaEdit, FaHome } from "react-icons/fa";
 import { RiDeleteBinFill } from "react-icons/ri";
 import { useNavigate, useLocation } from "react-router-dom";
-import { AppContent } from "../context/AppContext";
-import axios from "axios";
 import { toast } from "react-toastify";
 import OverlayPopup from "./Overlay"; // If you use the delete overlay
+import {
+  useLogoutMutation,
+  useSendVerifyOtpMutation,
+  useDeleteAccountMutation,
+} from "../store/api/authApi";
 
 const UserDropdown = ({
   userData,
@@ -19,10 +22,13 @@ const UserDropdown = ({
   const location = useLocation();
   const dropdownRef = useRef(null);
 
+  const [logout] = useLogoutMutation();
+  const [sendVerifyOtp] = useSendVerifyOtpMutation();
+  const [deleteAccount, { isLoading: deleteLoading }] = useDeleteAccountMutation();
+
   // Delete overlay state
   const [showDeleteOverlay, setShowDeleteOverlay] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
-  const [deleteLoading, setDeleteLoading] = useState(false);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -36,22 +42,20 @@ const UserDropdown = ({
 
   const handleLogout = async () => {
     try {
-      const { data } = await axios.post(`${backendUrl}/api/auth/logout`);
+      const data = await logout().unwrap();
       if (data.success) {
         setIsLoggedIn(false);
         setUserData(null);
         navigate("/");
       }
     } catch (error) {
-      toast.error(error.message || "Logout failed");
+      toast.error(error?.data?.message || "Logout failed");
     }
   };
 
   const handleVerifyOtp = async () => {
     try {
-      const { data } = await axios.post(
-        `${backendUrl}/api/auth/send-verify-otp`
-      );
+      const data = await sendVerifyOtp().unwrap();
       if (data.success) {
         toast.success(data.message || "Verification email sent");
         navigate("/email-verify");
@@ -59,18 +63,14 @@ const UserDropdown = ({
         toast.error(data.message || "Failed to send verification email");
       }
     } catch (error) {
-      toast.error(error.message || "Error sending verification email");
+      toast.error(error?.data?.message || "Error sending verification email");
     }
   };
 
   const handleDeleteAccount = async (e) => {
     e.preventDefault();
-    setDeleteLoading(true);
     try {
-      const { data } = await axios.delete(`${backendUrl}/api/user/delete`, {
-        data: { password: deletePassword },
-        withCredentials: true,
-      });
+      const data = await deleteAccount(deletePassword).unwrap();
       if (data.success) {
         toast.success("Account deleted successfully");
         setIsLoggedIn(false);
@@ -81,9 +81,8 @@ const UserDropdown = ({
         toast.error(data.message || "Failed to delete account");
       }
     } catch (error) {
-      toast.error(error.response?.data?.message || "Error deleting account");
+      toast.error(error?.data?.message || "Error deleting account");
     }
-    setDeleteLoading(false);
     setDeletePassword("");
   };
 

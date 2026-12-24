@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 import { FaRegFaceSmileBeam } from "react-icons/fa6";
 import "../styles/Header.css";
 import { AppContent } from "../context/AppContext";
@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 
 const Header = () => {
   const { userData, isLoggedIn } = useContext(AppContent);
+  const [avatarError, setAvatarError] = useState(false);
   const navigate = useNavigate();
 
   const handleGetStarted = () => {
@@ -20,11 +21,12 @@ const Header = () => {
     <header className="header">
       <h1 className="header__title">
         Hey {userData ? userData?.name : "Developer"}
-        {userData?.profilePic ? (
+        {userData?.profilePic && !avatarError ? (
           <img
             src={userData?.profilePic}
             alt="User Avatar"
             className="header__avatar"
+            onError={() => setAvatarError(true)}
           />
         ) : (
           <FaRegFaceSmileBeam className="header__icon" />

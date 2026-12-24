@@ -75,12 +75,13 @@ export const editProfile = async (req, res) => {
       const normalizedGender = gender.toLowerCase();
       updates.gender = normalizedGender;
 
+      const seed = encodeURIComponent(fullName || req.user._id.toString());
       if (normalizedGender === "male") {
-        updates.profilePic = `https://avatar.iran.liara.run/public/boy?email=${encodeURIComponent(fullName)}`;
+        updates.profilePic = `https://api.dicebear.com/9.x/avataaars/svg?seed=${seed}&facialHairProbability=50`;
       } else if (normalizedGender === "female") {
-        updates.profilePic = `https://avatar.iran.liara.run/public/girl?email=${encodeURIComponent(fullName)}`;
+        updates.profilePic = `https://api.dicebear.com/9.x/avataaars/svg?seed=${seed}&facialHairProbability=0`;
       } else {
-        updates.profilePic = `https://avatar.iran.liara.run/public/${encodeURIComponent(fullName)}`;
+        updates.profilePic = `https://api.dicebear.com/9.x/avataaars/svg?seed=${seed}`;
       }
     }
 

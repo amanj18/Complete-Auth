@@ -27,7 +27,11 @@ const Navbar = () => {
 
   return (
     <nav className="navbar">
-      <div className="navbar__logo">
+      <div
+        className="navbar__logo"
+        onClick={() => navigate("/")}
+        style={{ cursor: "pointer" }}
+      >
         Ping Me
         <img src={logo} alt="logo" className="navbar__logo-img" />
       </div>
