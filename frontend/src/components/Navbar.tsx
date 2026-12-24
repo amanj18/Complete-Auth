@@ -3,6 +3,7 @@ import { FaSignInAlt } from "react-icons/fa";
 import logo from "../assets/images/auth-logo.png";
 import { useNavigate } from "react-router-dom";
 import { AppContent } from "../context/AppContext";
+import { t } from "../common/i18n";
 import UserDropdown from "./Dropdown";
 
 const Navbar = () => {
@@ -17,8 +18,12 @@ const Navbar = () => {
         className="flex items-center gap-2 text-xl font-bold text-white cursor-pointer"
         onClick={() => navigate("/")}
       >
-        Ping Me
-        <img src={logo} alt="logo" className="w-7 h-7 object-contain" />
+        {t("brand.name")}
+        <img
+          src={logo}
+          alt={t("common.logoAlt")}
+          className="w-7 h-7 object-contain"
+        />
       </div>
 
       {userData?.name ? (
@@ -36,7 +41,7 @@ const Navbar = () => {
           onClick={() => navigate("/login")}
         >
           <FaSignInAlt />
-          Login
+          {t("nav.login")}
         </button>
       )}
     </nav>

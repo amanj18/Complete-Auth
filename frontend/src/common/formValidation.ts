@@ -1,4 +1,5 @@
 import * as yup from "yup";
+import { t } from "./i18n";
 
 export const otpSchema = yup.object().shape({
   otp: yup
@@ -6,50 +7,55 @@ export const otpSchema = yup.object().shape({
     .of(
       yup
         .string()
-        .required("Required")
-        .matches(/^[0-9]$/, "Each character must be a digit")
+        .required(t("validation.required"))
+        .matches(/^[0-9]$/, t("validation.otpDigit"))
     )
-    .required("OTP is required")
-    .min(6, "OTP must be 6 digits")
-    .max(6, "OTP must be exactly 6 digits")
+    .required(t("validation.otpRequired"))
+    .min(6, t("validation.otpSixDigits"))
+    .max(6, t("validation.otpExactlySixDigits"))
 });
 
 export const loginSchema = yup.object().shape({
-  email: yup.string().email("Invalid email format").required("Email is required"),
+  email: yup
+    .string()
+    .email(t("validation.emailFormat"))
+    .required(t("validation.emailRequired")),
   password: yup
     .string()
-    .required("Password is required")
-    .min(6, "Password must be at least 6 characters")
+    .required(t("validation.passwordRequired"))
+    .min(6, t("validation.passwordMinLength"))
 });
 
 export const resetEmailSchema = yup.object().shape({
   email: yup
     .string()
-    .email("Invalid email format")
-    .required("Email is required")
+    .email(t("validation.emailFormat"))
+    .required(t("validation.emailRequired"))
 });
 
 export const resetPasswordSchema = yup.object().shape({
   newPassword: yup
     .string()
-    .required("New Password is required")
-    .min(6, "Password must be at least 6 characters"),
+    .required(t("validation.newPasswordRequired"))
+    .min(6, t("validation.passwordMinLength")),
   confirmPassword: yup
     .string()
-    .oneOf([yup.ref("newPassword")], "Passwords do not match")
-    .required("Confirm Password is required")
+    .oneOf([yup.ref("newPassword")], t("validation.passwordsDoNotMatch"))
+    .required(t("validation.confirmPasswordRequired"))
 });
 
 export const signupSchema = yup.object().shape({
-  fullName: yup.string().required("Full name is required"),
-  email: yup.string().email("Invalid email format").required("Email is required"),
-  // gender: yup.string().required("Gender is required"),
+  fullName: yup.string().required(t("validation.fullNameRequired")),
+  email: yup
+    .string()
+    .email(t("validation.emailFormat"))
+    .required(t("validation.emailRequired")),
   password: yup
     .string()
-    .required("Password is required")
-    .min(6, "Password must be at least 6 characters"),
+    .required(t("validation.passwordRequired"))
+    .min(6, t("validation.passwordMinLength")),
   confirmPassword: yup
     .string()
-    .oneOf([yup.ref("password")], "Passwords do not match")
-    .required("Please confirm your password"),
+    .oneOf([yup.ref("password")], t("validation.passwordsDoNotMatch"))
+    .required(t("validation.confirmPasswordPrompt")),
 });

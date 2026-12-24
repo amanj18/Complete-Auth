@@ -14,7 +14,7 @@ import {
   useSendResetOtpMutation,
   useResetPasswordMutation,
 } from "../store/api/authApi";
-import { TEXT } from "../config/constant";
+import { t } from "../common/i18n";
 
 import AuthInput from "../components/AuthInput";
 import Button from "../components/Button";
@@ -67,19 +67,21 @@ const ResetPassword = () => {
   const handleSendOtp = async (data) => {
     try {
       const res = await sendResetOtp(data.email).unwrap();
-      if (!res.success) return toast.error(res.message || "Failed to send OTP");
-      toast.success(res.message || "OTP sent successfully");
+      if (!res.success) {
+        return toast.error(res.message || t("resetPassword.sendOtpFailed"));
+      }
+      toast.success(res.message || t("resetPassword.otpSent"));
       setEmail(data.email);
       setStep(2);
     } catch (error) {
-      toast.error(error?.data?.message || "Error sending OTP");
+      toast.error(error?.data?.message || t("resetPassword.sendOtpError"));
     }
   };
 
   const handleVerifyOtp = (data) => {
     const code = data.otp.join("");
     if (code.length !== 6) {
-      toast.error("Please enter a valid 6-digit OTP");
+      toast.error(t("resetPassword.invalidOtp"));
       return;
     }
     setStep(3);
@@ -97,13 +99,13 @@ const ResetPassword = () => {
 
       const res = await resetPassword(payload).unwrap();
       if (res.success) {
-        toast.success(res.message || "Password reset successfully");
+        toast.success(res.message || t("resetPassword.success"));
         navigate("/login");
       } else {
-        toast.error(res.message || "Failed to reset password");
+        toast.error(res.message || t("resetPassword.failed"));
       }
     } catch (error) {
-      toast.error(error?.data?.message || "Reset failed");
+      toast.error(error?.data?.message || t("resetPassword.error"));
     }
   };
 
@@ -113,18 +115,22 @@ const ResetPassword = () => {
       <Navbar />
       <div className="relative z-10 flex items-center justify-center min-h-[calc(100vh-80px)] px-4 py-8">
         <div className="w-full max-w-md rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-8 shadow-2xl">
-          <h1 className="text-2xl font-bold text-white text-center mb-2">{TEXT.RESET_PASSWORD_TITLE}</h1>
-          <p className="text-sm text-white/70 text-center mb-6">{TEXT.RESET_PASSWORD_SUBTITLE}</p>
+          <h1 className="text-2xl font-bold text-white text-center mb-2">
+            {t("resetPassword.title")}
+          </h1>
+          <p className="text-sm text-white/70 text-center mb-6">
+            {t("resetPassword.subtitle")}
+          </p>
 
           {step === 1 && (
             <form onSubmit={handleEmailSubmit(handleSendOtp)}>
               <AuthInput
                 type="email"
-                placeholder="Enter your email"
+                placeholder={t("resetPassword.enterEmail")}
                 registerProps={emailRegister("email")}
                 error={emailErrors.email?.message}
               />
-              <Button text={TEXT.SEND_OTP} />
+              <Button text={t("common.sendOtp")} />
             </form>
           )}
 
@@ -136,7 +142,7 @@ const ResetPassword = () => {
                 name="otp"
                 error={otpErrors.otp?.message}
               />
-              <Button text={TEXT.CONTINUE} />
+              <Button text={t("common.continue")} />
             </form>
           )}
 
@@ -144,7 +150,7 @@ const ResetPassword = () => {
             <form onSubmit={handlePasswordSubmit(handleResetPassword)}>
               <AuthInput
                 type="password"
-                placeholder="New Password"
+                placeholder={t("common.newPassword")}
                 registerProps={passwordRegister("newPassword")}
                 error={passwordErrors.newPassword?.message}
               />
@@ -153,11 +159,11 @@ const ResetPassword = () => {
 
               <AuthInput
                 type="password"
-                placeholder="Confirm Password"
+                placeholder={t("common.confirmPassword")}
                 registerProps={passwordRegister("confirmPassword")}
                 error={passwordErrors.confirmPassword?.message}
               />
-              <Button text={TEXT.RESET_PASSWORD} />
+              <Button text={t("common.resetPassword")} />
             </form>
           )}
         </div>

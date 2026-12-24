@@ -1,4 +1,5 @@
 import React from "react";
+import { t } from "../common/i18n";
 
 const getPasswordStrength = (password: string) => {
   if (!password) return 0;
@@ -14,7 +15,11 @@ const PasswordStrengthMeter = ({ password }: { password: string }) => {
   const level = getPasswordStrength(password);
   if (!password) return null;
 
-  const labels = ["Weak", "Medium", "Strong"];
+  const labels = [
+    t("passwordStrength.weak"),
+    t("passwordStrength.medium"),
+    t("passwordStrength.strong"),
+  ];
   const colors = ["#e74c3c", "#f39c12", "#2ecc71"];
 
   return (

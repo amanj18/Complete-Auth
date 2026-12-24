@@ -10,13 +10,20 @@ import { useContext } from "react";
 import { AppContent } from "./context/AppContext";
 import Loader from "./components/Loader";
 import Profile from "./pages/Profile";
+import { t } from "./common/i18n";
 
 const App = () => {
   const { loading } = useContext(AppContent);
   return (
     <>
       {loading && <Loader />}
-      <ToastContainer />
+      <ToastContainer
+        aria-label={t("notifications.label")}
+        theme="dark"
+        className="app-toast-container"
+        toastClassName="app-toast"
+        progressClassName="app-toast-progress"
+      />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />

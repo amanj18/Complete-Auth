@@ -7,7 +7,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { AppContent } from "../context/AppContext";
 import { verifyEmailOtp } from "../api/auth";
 import { otpSchema } from "../common/formValidation";
-import { TEXT } from "../config/constant";
+import { t } from "../common/i18n";
 
 // Reusable components
 import Button from "../components/Button";
@@ -41,14 +41,14 @@ const EmailVerify = () => {
       const otpCode = otp.join("");
       const { data } = await verifyEmailOtp(backendUrl, otpCode);
       if (data.success) {
-        toast.success(data.message || "Email verified successfully");
+        toast.success(data.message || t("emailVerify.success"));
         getUserData();
         navigate("/");
       } else {
-        toast.error(data.message || "Failed to verify email");
+        toast.error(data.message || t("emailVerify.failed"));
       }
     } catch (error) {
-      toast.error(error.message || "Error verifying email");
+      toast.error(error.message || t("emailVerify.error"));
     }
   };
 
@@ -58,8 +58,12 @@ const EmailVerify = () => {
       <Navbar />
       <div className="relative z-10 flex items-center justify-center min-h-[calc(100vh-80px)] px-4 py-8">
         <div className="w-full max-w-md rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-8 shadow-2xl text-center">
-          <h1 className="text-2xl font-bold text-white mb-2">{TEXT.VERIFY_EMAIL_TITLE}</h1>
-          <p className="text-sm text-white/70 mb-6">{TEXT.VERIFY_EMAIL_SUBTITLE}</p>
+          <h1 className="text-2xl font-bold text-white mb-2">
+            {t("emailVerify.title")}
+          </h1>
+          <p className="text-sm text-white/70 mb-6">
+            {t("emailVerify.subtitle")}
+          </p>
 
           <form onSubmit={handleSubmit(onSubmit)}>
             <OtpInputGroup
@@ -68,7 +72,7 @@ const EmailVerify = () => {
               name="otp"
               error={errors.otp?.message}
             />
-            <Button text={TEXT.VERIFY_EMAIL} />
+            <Button text={t("common.verifyEmail")} />
           </form>
         </div>
       </div>

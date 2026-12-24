@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { t } from "../common/i18n";
 
 interface AuthInputProps {
   icon?: React.ComponentType<{ className?: string }>;
@@ -30,12 +31,14 @@ const AuthInput: React.FC<AuthInputProps> = ({
           {...registerProps}
         />
         {isPasswordType && (
-          <span
-            className="text-white/70 hover:text-white cursor-pointer shrink-0"
+          <button
+            type="button"
+            aria-label={t(isVisible ? "common.hidePassword" : "common.showPassword")}
+            className="shrink-0 cursor-pointer text-white/70 hover:text-white"
             onClick={() => setIsVisible(!isVisible)}
           >
             {isVisible ? <FaEyeSlash /> : <FaEye />}
-          </span>
+          </button>
         )}
       </div>
       {error && <p className="text-red-400 text-xs mt-1">{error}</p>}

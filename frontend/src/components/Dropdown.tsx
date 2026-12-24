@@ -4,6 +4,7 @@ import { RiDeleteBinFill } from "react-icons/ri";
 import { useNavigate, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 import OverlayPopup from "./Overlay"; // If you use the delete overlay
+import { t } from "../common/i18n";
 import {
   useLogoutMutation,
   useSendVerifyOtpMutation,
@@ -49,7 +50,7 @@ const UserDropdown = ({
         navigate("/");
       }
     } catch (error) {
-      toast.error(error?.data?.message || "Logout failed");
+      toast.error(error?.data?.message || t("deleteAccount.logoutFailed"));
     }
   };
 
@@ -57,13 +58,15 @@ const UserDropdown = ({
     try {
       const data = await sendVerifyOtp(undefined).unwrap();
       if (data.success) {
-        toast.success(data.message || "Verification email sent");
+        toast.success(data.message || t("deleteAccount.verificationEmailSent"));
         navigate("/email-verify");
       } else {
-        toast.error(data.message || "Failed to send verification email");
+        toast.error(data.message || t("deleteAccount.sendVerificationFailed"));
       }
     } catch (error) {
-      toast.error(error?.data?.message || "Error sending verification email");
+      toast.error(
+        error?.data?.message || t("deleteAccount.sendVerificationError"),
+      );
     }
   };
 
@@ -72,16 +75,16 @@ const UserDropdown = ({
     try {
       const data = await deleteAccount(deletePassword).unwrap();
       if (data.success) {
-        toast.success("Account deleted successfully");
+        toast.success(t("deleteAccount.success"));
         setIsLoggedIn(false);
         setUserData(null);
         setShowDeleteOverlay(false);
         navigate("/");
       } else {
-        toast.error(data.message || "Failed to delete account");
+        toast.error(data.message || t("deleteAccount.failed"));
       }
     } catch (error) {
-      toast.error(error?.data?.message || "Error deleting account");
+      toast.error(error?.data?.message || t("deleteAccount.error"));
     }
     setDeletePassword("");
   };
@@ -89,6 +92,7 @@ const UserDropdown = ({
   return (
     <div className="relative" ref={dropdownRef}>
       <button
+        aria-label={t("nav.accountMenu")}
         className="w-10 h-10 rounded-full bg-white text-[#06283d] font-bold flex items-center justify-center shadow-md hover:scale-105 transition-transform cursor-pointer"
         onClick={() => setDropdownOpen((prev) => !prev)}
       >
@@ -104,7 +108,7 @@ const UserDropdown = ({
                 navigate("/");
               }}
             >
-              <FaHome className="text-blue-600" /> Home
+              <FaHome className="text-blue-600" /> {t("nav.home")}
             </button>
           )}
           {!userData.isAccountVerified && location.pathname !== "/email-verify" && (
@@ -113,7 +117,7 @@ const UserDropdown = ({
               onClick={handleVerifyOtp}
             >
               <FaCheckCircle className="text-green-600" />
-              Verify Email
+              {t("nav.verifyEmail")}
             </button>
           )}
           {location.pathname !== "/profile" && (
@@ -124,7 +128,7 @@ const UserDropdown = ({
                 navigate("/profile");
               }}
             >
-              <FaEdit className="text-blue-600" /> Edit Profile
+              <FaEdit className="text-blue-600" /> {t("nav.editProfile")}
             </button>
           )}
           <button
@@ -135,14 +139,14 @@ const UserDropdown = ({
             }}
           >
             <RiDeleteBinFill />
-            Delete Account
+            {t("nav.deleteAccount")}
           </button>
           <button
             className="w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-gray-100 transition-colors cursor-pointer text-left"
             onClick={handleLogout}
           >
             <FaSignOutAlt className="text-gray-600" />
-            Logout
+            {t("nav.logout")}
           </button>
         </div>
       )}
@@ -154,7 +158,7 @@ const UserDropdown = ({
           setShowDeleteOverlay(false);
           setDeletePassword("");
         }}
-        title="Delete Account"
+        title={t("deleteAccount.title")}
       >
         <form onSubmit={handleDeleteAccount} className="space-y-5">
           <div>
@@ -162,7 +166,7 @@ const UserDropdown = ({
               htmlFor="delete-account-password"
               className="mb-2 block text-sm font-medium text-white/85"
             >
-              Enter your password to confirm:
+              {t("deleteAccount.confirmPassword")}
             </label>
             <input
               id="delete-account-password"
@@ -170,17 +174,19 @@ const UserDropdown = ({
               value={deletePassword}
               onChange={(e) => setDeletePassword(e.target.value)}
               required
-              placeholder="Password"
-              className="box-border w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/50 focus:border-red-400 focus:ring-2 focus:ring-red-400/30"
+              placeholder={t("deleteAccount.passwordRequired")}
+              className="box-border w-full rounded-xl border border-white/15 bg-slate-950/20 px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-white/40 focus:border-blue-300/70 focus:ring-2 focus:ring-blue-300/20"
             />
           </div>
 
           <button
             type="submit"
             disabled={deleteLoading}
-            className="w-full rounded-lg bg-red-600 px-4 py-3 font-semibold text-white transition-colors hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full cursor-pointer rounded-xl border border-rose-300/20 bg-rose-500/90 px-4 py-3.5 font-semibold text-white shadow-lg shadow-rose-950/20 transition-colors hover:bg-rose-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-200 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {deleteLoading ? "Deleting..." : "Delete Account"}
+            {deleteLoading
+              ? t("deleteAccount.deleting")
+              : t("deleteAccount.title")}
           </button>
         </form>
       </OverlayPopup>

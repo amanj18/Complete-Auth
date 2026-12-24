@@ -1,11 +1,18 @@
 import { useState, useEffect, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import Button from "../components/Button";
+import { FaArrowLeft, FaArrowRight, FaCheckCircle } from "react-icons/fa";
 import { AppContent } from "../context/AppContext";
+import { t } from "../common/i18n";
 import { useEditProfileMutation } from "../store/api/authApi";
 import FloatAnimation from "../components/FloatAnimation";
 import Navbar from "../components/Navbar";
+
+const GENDER_OPTIONS = [
+  { value: "male", labelKey: "profile.genderMale" },
+  { value: "female", labelKey: "profile.genderFemale" },
+  { value: "other", labelKey: "profile.genderOther" },
+] as const;
 
 const Profile = () => {
   const { userData, getUserData } = useContext(AppContent);
@@ -14,7 +21,6 @@ const Profile = () => {
   const [fullName, setFullName] = useState("");
   const [gender, setGender] = useState("");
 
-  // Load current user data into form
   useEffect(() => {
     if (userData) {
       setFullName(userData.name || userData.fullName || "");
@@ -27,14 +33,14 @@ const Profile = () => {
     try {
       const data = await editProfile({ fullName, gender }).unwrap();
       if (data.success) {
-        toast.success(data.message || "Profile updated successfully");
+        toast.success(data.message || t("profile.updated"));
         await getUserData();
         navigate("/");
       } else {
-        toast.error(data.message || "Failed to update profile");
+        toast.error(data.message || t("profile.updateFailed"));
       }
     } catch (error) {
-      toast.error(error?.data?.message || "Error updating profile");
+      toast.error(error?.data?.message || t("profile.updateError"));
     }
   };
 
@@ -42,76 +48,113 @@ const Profile = () => {
     <>
       <FloatAnimation />
       <Navbar />
-      <div className="relative z-10 flex items-center justify-center min-h-[calc(100vh-80px)] px-4 py-8">
-        <div className="w-full max-w-md rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-8 shadow-2xl">
-          <h1 className="text-2xl font-bold text-white text-center mb-6">
-            Edit Profile
-          </h1>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Full Name */}
+      <main className="relative z-10 flex min-h-[calc(100vh-72px)] items-center justify-center px-5 py-10 sm:px-8 lg:py-14">
+        <section className="w-full max-w-2xl rounded-[2rem] border border-white/15 bg-white/[0.08] p-6 shadow-2xl shadow-slate-950/20 backdrop-blur-2xl sm:p-9">
+          <div className="mb-8">
+            <div className="mb-6 flex items-center justify-between gap-4">
+              <p className="text-sm font-medium text-blue-200">
+                {t("profile.settings")}
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate("/")}
+                className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-sky-100/70 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/70"
+              >
+                <FaArrowLeft />
+                {t("profile.backHome")}
+              </button>
+            </div>
             <div>
+              <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
+                {t("profile.editDetails")}
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-sky-100/60">
+                {t("profile.description")}
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-7">
+            <div>
+              <label
+                htmlFor="profile-full-name"
+                className="mb-2 block text-sm font-medium text-white/85"
+              >
+                {t("profile.fullName")}{" "}
+                <span className="font-normal text-white/45">
+                  {t("profile.optional")}
+                </span>
+              </label>
               <input
+                id="profile-full-name"
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="Enter your full name (optional)"
-                className="w-full px-3.5 py-2.5 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/50 outline-none focus:border-blue-400 text-sm"
+                placeholder={t("profile.enterFullName")}
+                autoComplete="name"
+                className="box-border w-full rounded-xl border border-white/15 bg-slate-950/20 px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-blue-300/70 focus:ring-2 focus:ring-blue-300/20"
               />
             </div>
 
-            {/* Gender */}
-            <div className="p-3.5 rounded-lg bg-white/5 border border-white/15">
-              <label className="block text-sm font-medium text-white/80 mb-2">
-                Gender
-              </label>
-              <div className="flex items-center justify-around text-sm text-white">
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="radio"
-                    value="male"
-                    checked={gender === "male"}
-                    onChange={(e) => setGender(e.target.value)}
-                    className="accent-blue-500"
-                  />
-                  Male
-                </label>
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="radio"
-                    value="female"
-                    checked={gender === "female"}
-                    onChange={(e) => setGender(e.target.value)}
-                    className="accent-blue-500"
-                  />
-                  Female
-                </label>
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="radio"
-                    value="other"
-                    checked={gender === "other"}
-                    onChange={(e) => setGender(e.target.value)}
-                    className="accent-blue-500"
-                  />
-                  Other
-                </label>
+            <fieldset aria-required="true">
+              <legend className="mb-3 text-sm font-medium text-white/85">
+                {t("profile.gender")}
+                <span
+                  aria-hidden="true"
+                  className="ml-1.5 text-base font-semibold text-rose-300"
+                >
+                  *
+                </span>
+              </legend>
+              <div className="grid grid-cols-3 gap-2.5">
+                {GENDER_OPTIONS.map(({ value, labelKey }) => {
+                  const selected = gender === value;
+                  return (
+                    <label
+                      key={value}
+                      className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-2 py-3.5 text-sm capitalize transition-colors focus-within:ring-2 focus-within:ring-blue-300/40 ${
+                        selected
+                          ? "border-blue-200/70 bg-blue-400/20 text-white shadow-sm shadow-blue-950/20 ring-1 ring-blue-200/30"
+                          : "border-white/15 bg-slate-950/15 text-sky-100/70 hover:bg-white/[0.07]"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="gender"
+                        value={value}
+                        checked={selected}
+                        required
+                        onChange={(e) => setGender(e.target.value)}
+                        className="sr-only"
+                      />
+                      {t(labelKey)}
+                      {selected && (
+                        <FaCheckCircle
+                          aria-hidden="true"
+                          className="text-blue-200"
+                        />
+                      )}
+                    </label>
+                  );
+                })}
               </div>
-            </div>
+            </fieldset>
 
-            <Button
-              text={loading ? "Updating..." : "Update Profile"}
-              disabled={loading}
-            />
+            <div className="flex justify-end border-t border-white/10 pt-6">
+              <button
+                type="submit"
+                disabled={loading}
+                className="group inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-blue-500 px-6 font-semibold text-white shadow-lg shadow-blue-950/25 transition duration-300 hover:-translate-y-0.5 hover:bg-blue-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-200 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 sm:w-auto"
+              >
+                {loading ? t("profile.savingChanges") : t("profile.saveChanges")}
+                {!loading && (
+                  <FaArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
+                )}
+              </button>
+            </div>
           </form>
-          <p
-            className="mt-4 text-sm text-blue-300 hover:text-blue-200 cursor-pointer text-center"
-            onClick={() => navigate("/")}
-          >
-            Back to Home
-          </p>
-        </div>
-      </div>
+        </section>
+      </main>
     </>
   );
 };

@@ -5,7 +5,7 @@ import { AppContent } from "../context/AppContext";
 import FloatAnimation from "../components/FloatAnimation";
 import { toast } from "react-toastify";
 import { loginUser } from "../api/auth.js";
-import { TEXT } from "../config/constant.js";
+import { t } from "../common/i18n";
 
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -38,13 +38,13 @@ const Login = () => {
       if (data.success) {
         setIsLoggedIn(true);
         await getUserData();
-        toast.success("Login successful");
+        toast.success(t("login.success"));
         navigate("/");
       } else {
-        toast.error(data.message || "Login failed");
+        toast.error(data.message || t("login.failed"));
       }
     } catch (error) {
-      toast.error(error.response?.data?.message || "Authentication failed");
+      toast.error(error.response?.data?.message || t("login.error"));
     }
   };
 
@@ -54,14 +54,18 @@ const Login = () => {
       <Navbar />
       <div className="relative z-10 flex items-center justify-center min-h-[calc(100vh-80px)] px-4 py-8">
         <div className="w-full max-w-md rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-8 shadow-2xl">
-          <h1 className="text-2xl font-bold text-white text-center mb-2">{TEXT.LOGIN_TITLE}</h1>
-          <p className="text-sm text-white/70 text-center mb-6">{TEXT.LOGIN_SUBTITLE}</p>
+          <h1 className="text-2xl font-bold text-white text-center mb-2">
+            {t("login.title")}
+          </h1>
+          <p className="text-sm text-white/70 text-center mb-6">
+            {t("login.subtitle")}
+          </p>
 
           <form className="auth__form" onSubmit={handleSubmit(onSubmit)}>
             <AuthInput
               icon={FaEnvelope}
               type="email"
-              placeholder="Email Address"
+              placeholder={t("common.emailAddress")}
               registerProps={register("email")}
               error={errors.email?.message}
             />
@@ -69,7 +73,7 @@ const Login = () => {
             <AuthInput
               icon={FaLock}
               type="password"
-              placeholder="Password"
+              placeholder={t("common.password")}
               registerProps={register("password")}
               error={errors.password?.message}
             />
@@ -79,16 +83,16 @@ const Login = () => {
                 type="button"
                 onClick={() => navigate("/reset-password")}
               >
-                {TEXT.FORGOT_PASSWORD}
+                {t("login.forgotPassword")}
               </button>
             </div>
 
-            <Button text={TEXT.LOGIN} />
+            <Button text={t("common.login")} />
 
             <p className="text-sm text-white/75 text-center mt-4">
-              {TEXT.DONT_HAVE_ACCOUNT}{" "}
+              {t("login.noAccount")}{" "}
               <Link to="/signup" className="text-blue-300 hover:text-blue-200 font-medium underline ml-1">
-                {TEXT.SIGNUP}
+                {t("common.signup")}
               </Link>
             </p>
           </form>

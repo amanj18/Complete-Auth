@@ -6,7 +6,7 @@ import { AppContent } from "../context/AppContext";
 import FloatAnimation from "../components/FloatAnimation";
 import { toast } from "react-toastify";
 import { signupUser } from "../api/auth";
-import { TEXT } from "../config/constant";
+import { t } from "../common/i18n";
 
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -56,13 +56,13 @@ const Signup = () => {
       if (data.success) {
         setIsLoggedIn(true);
         await getUserData();
-        toast.success("Signup successful");
+        toast.success(t("signup.success"));
         navigate("/");
       } else {
-        toast.error(data.message || "Signup failed");
+        toast.error(data.message || t("signup.failed"));
       }
     } catch (error) {
-      toast.error(error.response?.data?.message || "Signup error");
+      toast.error(error.response?.data?.message || t("signup.error"));
     }
   };
 
@@ -72,14 +72,18 @@ const Signup = () => {
       <Navbar />
       <div className="relative z-10 flex items-center justify-center min-h-[calc(100vh-80px)] px-4 py-8">
         <div className="w-full max-w-md rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-8 shadow-2xl">
-          <h1 className="text-2xl font-bold text-white text-center mb-2">{TEXT.SIGNUP_TITLE}</h1>
-          <p className="text-sm text-white/70 text-center mb-6">{TEXT.SIGNUP_SUBTITLE}</p>
+          <h1 className="text-2xl font-bold text-white text-center mb-2">
+            {t("signup.title")}
+          </h1>
+          <p className="text-sm text-white/70 text-center mb-6">
+            {t("signup.subtitle")}
+          </p>
 
           <form className="auth__form" onSubmit={handleSubmit(onSubmit)}>
             <AuthInput
               icon={FaUser}
               type="text"
-              placeholder="Full Name"
+              placeholder={t("common.fullName")}
               registerProps={register("fullName")}
               error={errors.fullName?.message}
             />
@@ -87,7 +91,7 @@ const Signup = () => {
             <AuthInput
               icon={FaEnvelope}
               type="email"
-              placeholder="Email Address"
+              placeholder={t("common.emailAddress")}
               registerProps={register("email")}
               error={errors.email?.message}
             />
@@ -95,7 +99,7 @@ const Signup = () => {
             <AuthInput
               icon={FaLock}
               type="password"
-              placeholder="Password"
+              placeholder={t("common.password")}
               registerProps={register("password")}
               error={errors.password?.message}
             />
@@ -105,17 +109,17 @@ const Signup = () => {
             <AuthInput
               icon={FaLock}
               type="password"
-              placeholder="Confirm Password"
+              placeholder={t("common.confirmPassword")}
               registerProps={register("confirmPassword")}
               error={errors.confirmPassword?.message}
             />
 
-            <AuthButton text={TEXT.SIGNUP} />
+            <AuthButton text={t("common.signup")} />
 
             <p className="text-sm text-white/75 text-center mt-4">
-              {TEXT.ALREADY_HAVE_ACCOUNT}{" "}
+              {t("signup.haveAccount")}{" "}
               <Link to="/login" className="text-blue-300 hover:text-blue-200 font-medium underline ml-1">
-                {TEXT.LOGIN}
+                {t("common.login")}
               </Link>
             </p>
           </form>

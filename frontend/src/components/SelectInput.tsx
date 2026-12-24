@@ -1,9 +1,10 @@
 import React from "react";
+import { t } from "../common/i18n";
 
 const SelectInput = ({ registerProps, error }) => {
   return (
     <div className="auth__field--radio-group">
-      <label className="auth__label">Gender</label>
+      <label className="auth__label">{t("profile.gender")}</label>
       <div className="auth__radio-options">
         <label className="auth__radio-label">
           <input
@@ -12,7 +13,7 @@ const SelectInput = ({ registerProps, error }) => {
             {...registerProps}
             className="auth__radio-input"
           />
-          Male
+          {t("profile.genderMale")}
         </label>
         <label className="auth__radio-label">
           <input
@@ -21,7 +22,7 @@ const SelectInput = ({ registerProps, error }) => {
             {...registerProps}
             className="auth__radio-input"
           />
-          Female
+          {t("profile.genderFemale")}
         </label>
         <label className="auth__radio-label">
           <input
@@ -30,7 +31,7 @@ const SelectInput = ({ registerProps, error }) => {
             {...registerProps}
             className="auth__radio-input"
           />
-          Other
+          {t("profile.genderOther")}
         </label>
       </div>
       {error && <p className="auth__error">{error}</p>}

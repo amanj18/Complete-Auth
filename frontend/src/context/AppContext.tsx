@@ -2,6 +2,7 @@ import { createContext, useState, useEffect, ReactNode } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { fetchWithLoading } from "../common/fetchWithLoading";
+import { t } from "../common/i18n";
 import { AppContextType, UserData } from "../types";
 
 export const AppContent = createContext<AppContextType>({} as AppContextType);
@@ -45,7 +46,7 @@ export const AppContextProvider = ({ children }: { children: ReactNode }) => {
       if (data.success) {
         setUserData(data.userData);
       } else {
-        toast.error(data.message || "Failed to fetch user data");
+        toast.error(data.message || t("user.fetchFailed"));
       }
     } catch (error) {
       toast.error(error.message);

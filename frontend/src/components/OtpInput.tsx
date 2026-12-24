@@ -5,6 +5,7 @@ import {
   handleOtpKeyDown,
   handleOtpPaste,
 } from "../common/otpHelper";
+import { t } from "../common/i18n";
 
 const OtpInputGroup = ({ control, setValue, name = "otp", error }) => {
   const inputRefs = useRef([]);
@@ -30,6 +31,7 @@ const OtpInputGroup = ({ control, setValue, name = "otp", error }) => {
               <input
                 {...field}
                 type="text"
+                aria-label={t("otp.digitLabel", { number: index + 1 })}
                 inputMode="numeric"
                 maxLength={1}
                 ref={(el) => {
