@@ -23,7 +23,7 @@ const Login = () => {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm({
     resolver: yupResolver(loginSchema),
     defaultValues: {
@@ -87,7 +87,10 @@ const Login = () => {
               </button>
             </div>
 
-            <Button text={t("common.login")} />
+            <Button
+              text={isSubmitting ? t("common.signingIn") : t("common.login")}
+              disabled={isSubmitting}
+            />
 
             <p className="text-sm text-white/75 text-center mt-4">
               {t("login.noAccount")}{" "}

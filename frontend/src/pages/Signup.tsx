@@ -25,7 +25,7 @@ const Signup = () => {
     register,
     handleSubmit,
     watch,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm({
     resolver: yupResolver(signupSchema),
     defaultValues: {
@@ -114,7 +114,12 @@ const Signup = () => {
               error={errors.confirmPassword?.message}
             />
 
-            <AuthButton text={t("common.signup")} />
+            <AuthButton
+              text={
+                isSubmitting ? t("common.signingUp") : t("common.signup")
+              }
+              disabled={isSubmitting}
+            />
 
             <p className="text-sm text-white/75 text-center mt-4">
               {t("signup.haveAccount")}{" "}

@@ -23,11 +23,14 @@ const UserDropdown = ({
   const location = useLocation();
   const dropdownRef = useRef(null);
 
-  const [logout] = useLogoutMutation();
-  const [sendVerifyOtp] = useSendVerifyOtpMutation();
+  const [logout, { isLoading: logoutLoading }] = useLogoutMutation();
+  const [sendVerifyOtp, { isLoading: verifyLoading }] =
+    useSendVerifyOtpMutation();
   const [deleteAccount, { isLoading: deleteLoading }] = useDeleteAccountMutation();
 
-  // Delete overlay state
+  const [showVerifyOverlay, setShowVerifyOverlay] = useState(false);
+  const [verifyEmail, setVerifyEmail] = useState(userData?.email || "");
+  const [verificationSent, setVerificationSent] = useState(false);
   const [showDeleteOverlay, setShowDeleteOverlay] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
 
@@ -54,12 +57,32 @@ const UserDropdown = ({
     }
   };
 
-  const handleVerifyOtp = async () => {
+  const openVerifyOverlay = () => {
+    setVerifyEmail(userData?.email || "");
+    setVerificationSent(false);
+    setDropdownOpen(false);
+    setShowVerifyOverlay(true);
+  };
+
+  const closeVerifyOverlay = () => {
+    if (!verifyLoading) {
+      setShowVerifyOverlay(false);
+      setVerificationSent(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    const accountEmail = userData?.email?.trim();
+    if (!accountEmail || verifyEmail.trim().toLowerCase() !== accountEmail.toLowerCase()) {
+      toast.error(t("emailVerify.emailMismatch"));
+      return;
+    }
+
     try {
       const data = await sendVerifyOtp(undefined).unwrap();
       if (data.success) {
-        toast.success(data.message || t("deleteAccount.verificationEmailSent"));
-        navigate("/email-verify");
+        setVerificationSent(true);
       } else {
         toast.error(data.message || t("deleteAccount.sendVerificationFailed"));
       }
@@ -114,7 +137,7 @@ const UserDropdown = ({
           {!userData.isAccountVerified && location.pathname !== "/email-verify" && (
             <button
               className="w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-gray-100 transition-colors cursor-pointer text-left"
-              onClick={handleVerifyOtp}
+              onClick={openVerifyOverlay}
             >
               <FaCheckCircle className="text-green-600" />
               {t("nav.verifyEmail")}
@@ -144,9 +167,10 @@ const UserDropdown = ({
           <button
             className="w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-gray-100 transition-colors cursor-pointer text-left"
             onClick={handleLogout}
+            disabled={logoutLoading}
           >
             <FaSignOutAlt className="text-gray-600" />
-            {t("nav.logout")}
+            {logoutLoading ? t("deleteAccount.loggingOut") : t("nav.logout")}
           </button>
         </div>
       )}
@@ -189,6 +213,62 @@ const UserDropdown = ({
               : t("deleteAccount.title")}
           </button>
         </form>
+      </OverlayPopup>
+      <OverlayPopup
+        isOpen={showVerifyOverlay}
+        onClose={closeVerifyOverlay}
+        title={t("emailVerify.title")}
+      >
+        {verificationSent ? (
+          <div className="space-y-5">
+            <p role="status" className="text-sm leading-6 text-emerald-100">
+              {t("emailVerify.sentMessage", { email: verifyEmail.trim() })}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                closeVerifyOverlay();
+                navigate("/email-verify");
+              }}
+              className="w-full cursor-pointer rounded-xl bg-blue-500 px-4 py-3 font-semibold text-white transition-colors hover:bg-blue-400"
+            >
+              {t("emailVerify.enterCode")}
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={handleVerifyOtp} className="space-y-5">
+            <p className="text-sm leading-6 text-white/70">
+              {t("emailVerify.sendPrompt")}
+            </p>
+            <div>
+              <label
+                htmlFor="verification-email"
+                className="mb-2 block text-sm font-medium text-white/85"
+              >
+                {t("common.emailAddress")}
+              </label>
+              <input
+                id="verification-email"
+                type="email"
+                value={verifyEmail}
+                onChange={(e) => setVerifyEmail(e.target.value)}
+                autoComplete="email"
+                required
+                disabled={verifyLoading}
+                className="box-border w-full rounded-xl border border-white/15 bg-slate-950/20 px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-white/40 focus:border-blue-300/70 focus:ring-2 focus:ring-blue-300/20 disabled:opacity-60"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={verifyLoading}
+              className="w-full cursor-pointer rounded-xl bg-blue-500 px-4 py-3 font-semibold text-white transition-colors hover:bg-blue-400 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {verifyLoading
+                ? t("emailVerify.sending")
+                : t("emailVerify.sendButton")}
+            </button>
+          </form>
+        )}
       </OverlayPopup>
     </div>
   );

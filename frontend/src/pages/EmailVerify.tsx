@@ -24,7 +24,7 @@ const EmailVerify = () => {
     handleSubmit,
     control,
     setValue,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm({
     resolver: yupResolver(otpSchema),
     defaultValues: { otp: new Array(6).fill("") },
@@ -72,7 +72,14 @@ const EmailVerify = () => {
               name="otp"
               error={errors.otp?.message}
             />
-            <Button text={t("common.verifyEmail")} />
+            <Button
+              text={
+                isSubmitting
+                  ? t("emailVerify.verifying")
+                  : t("common.verifyEmail")
+              }
+              disabled={isSubmitting}
+            />
           </form>
         </div>
       </div>

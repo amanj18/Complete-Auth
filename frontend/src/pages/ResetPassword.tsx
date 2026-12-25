@@ -25,8 +25,9 @@ import Navbar from "../components/Navbar";
 
 const ResetPassword = () => {
   const navigate = useNavigate();
-  const [sendResetOtp] = useSendResetOtpMutation();
-  const [resetPassword] = useResetPasswordMutation();
+  const [sendResetOtp, { isLoading: sendingOtp }] = useSendResetOtpMutation();
+  const [resetPassword, { isLoading: resettingPassword }] =
+    useResetPasswordMutation();
 
   const [step, setStep] = useState(1);
   const [email, setEmail] = useState("");
@@ -130,7 +131,12 @@ const ResetPassword = () => {
                 registerProps={emailRegister("email")}
                 error={emailErrors.email?.message}
               />
-              <Button text={t("common.sendOtp")} />
+              <Button
+                text={
+                  sendingOtp ? t("resetPassword.sendingOtp") : t("common.sendOtp")
+                }
+                disabled={sendingOtp}
+              />
             </form>
           )}
 
@@ -163,7 +169,14 @@ const ResetPassword = () => {
                 registerProps={passwordRegister("confirmPassword")}
                 error={passwordErrors.confirmPassword?.message}
               />
-              <Button text={t("common.resetPassword")} />
+              <Button
+                text={
+                  resettingPassword
+                    ? t("resetPassword.resetting")
+                    : t("common.resetPassword")
+                }
+                disabled={resettingPassword}
+              />
             </form>
           )}
         </div>

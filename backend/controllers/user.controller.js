@@ -13,6 +13,7 @@ export const getUserData = async (req, res) => {
       userData: {
         _id: user._id, // 👈 include this
         name: user.fullName,
+        email: user.email,
         gender: user.gender,
         profilePic: user.profilePic,
         isAccountVerified: user.isAccountVerified,
