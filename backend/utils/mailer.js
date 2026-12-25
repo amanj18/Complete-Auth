@@ -28,26 +28,26 @@ export const buildEmailTemplate = ({
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${title}</title>
   </head>
-  <body style="margin:0;padding:0;background-color:#0b132b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#e2e8f0;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#0b132b;padding:36px 16px;">
+  <body style="margin:0;padding:0;background-color:#062e2f;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#e2e8f0;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#062e2f;padding:36px 16px;">
       <tr>
         <td align="center">
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background-color:#111c3a;border:1px solid #1e2d56;border-radius:16px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,0.35);">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background-color:#0d4443;border:1px solid #1b5e5a;border-radius:16px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,0.35);">
             <tr>
-              <td style="padding:24px 28px;background:linear-gradient(135deg,#1d4ed8,#0284c7);text-align:center;">
+              <td style="padding:24px 28px;background:linear-gradient(135deg,#059669,#0d9488);text-align:center;">
                 <span style="font-size:20px;font-weight:700;letter-spacing:0.5px;color:#ffffff;">Ping Me</span>
               </td>
             </tr>
             <tr>
               <td style="padding:28px;">
                 <h1 style="margin:0 0 12px;font-size:22px;font-weight:700;color:#ffffff;">${title}</h1>
-                <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#cbd5e1;">${greeting}</p>
+                <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#d1fae5;">${greeting}</p>
                 <p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#cbd5e1;">${message}</p>
                 ${
                   otp
-                    ? `<div style="margin:24px 0;padding:18px;background-color:#0b132b;border:1px dashed #38bdf8;border-radius:12px;text-align:center;">
-                        <span style="display:block;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#94a3b8;margin-bottom:6px;">Your Verification Code</span>
-                        <span style="font-size:30px;font-weight:800;letter-spacing:8px;color:#38bdf8;">${otp}</span>
+                    ? `<div style="margin:24px 0;padding:18px;background-color:#062e2f;border:1px dashed #34d399;border-radius:12px;text-align:center;">
+                        <span style="display:block;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#a7f3d0;margin-bottom:6px;">Your Verification Code</span>
+                        <span style="font-size:30px;font-weight:800;letter-spacing:8px;color:#6ee7b7;user-select:all;">${otp}</span>
                       </div>`
                     : ""
                 }
@@ -55,7 +55,7 @@ export const buildEmailTemplate = ({
               </td>
             </tr>
             <tr>
-              <td style="padding:16px 28px;background-color:#0d1630;border-top:1px solid #1e2d56;text-align:center;font-size:12px;color:#64748b;">
+              <td style="padding:16px 28px;background-color:#083333;border-top:1px solid #1b5e5a;text-align:center;font-size:12px;color:#94a3b8;">
                 &copy; ${new Date().getFullYear()} Ping Me. All rights reserved.
               </td>
             </tr>

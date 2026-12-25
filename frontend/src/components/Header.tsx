@@ -28,7 +28,7 @@ const Header = () => {
             <span>{t("home.eyebrow")}</span>
           </div>
 
-          <h1 className="mx-auto max-w-2xl break-words [overflow-wrap:anywhere] text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl lg:mx-0 lg:text-6xl">
+          <h1 className="mx-auto max-w-2xl break-words [overflow-wrap:anywhere] bg-gradient-to-r from-white via-emerald-100 to-teal-300 bg-clip-text text-4xl font-extrabold leading-[1.12] tracking-tight text-transparent sm:text-5xl lg:mx-0 lg:text-6xl">
             {isLoggedIn && userData?.name
               ? t("home.loggedInTitle", { name: userData.name })
               : t("home.guestTitle")}
@@ -84,13 +84,36 @@ const Header = () => {
           <div className="relative rounded-[2rem] border border-white/20 bg-white/[0.08] p-5 shadow-2xl shadow-slate-950/25 backdrop-blur-2xl sm:p-7">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <img
-                  src={logo}
-                  alt=""
-                  className="h-9 w-9 rounded-xl object-contain"
-                />
-                <span className="font-semibold tracking-wide text-white">
-                  {t("brand.name")}
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400/25 to-teal-500/25 border border-emerald-300/30 shadow-lg shadow-emerald-950/30">
+                  <svg
+                    viewBox="0 0 32 32"
+                    fill="none"
+                    className="h-6 w-6"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M16 5a7 7 0 0 0-7 7v4.5c0 1.4-.6 2.7-1.6 3.6L6.5 21h19l-.9-.9A4.9 4.9 0 0 1 23 16.5V12a7 7 0 0 0-7-7Z"
+                      stroke="url(#cardPingGrad)"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      fill="url(#cardPingGrad)"
+                      fillOpacity="0.18"
+                    />
+                    <path
+                      d="M13.5 23.5a2.6 2.6 0 0 0 5 0"
+                      stroke="#6ee7b7"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                    <circle cx="24" cy="8" r="3" fill="#34d399" />
+                    <defs>
+                      <linearGradient id="cardPingGrad" x1="6" y1="5" x2="26" y2="25" gradientUnits="userSpaceOnUse">
+                        <stop stopColor="#a7f3d0" />
+                        <stop offset="1" stopColor="#2dd4bf" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
                 </span>
               </div>
               <span className="rounded-full border border-emerald-200/20 bg-emerald-300/10 px-3 py-1 text-xs font-medium text-emerald-100">

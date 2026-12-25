@@ -97,7 +97,7 @@ export const sendPing = async (req, res) => {
         html: buildEmailTemplate({
           title: `You got a Ping!`,
           greeting: `Hi ${displayName},`,
-          message: `<strong>${sender.fullName}</strong> sent you a quick ping:<br/><br/><span style="display:inline-block;padding:12px 16px;background:#0b132b;border-left:3px solid #38bdf8;border-radius:6px;color:#ffffff;">${cleanMessage}</span>`,
+          message: `<strong>${sender.fullName}</strong> sent you a quick ping:<br/><br/><span style="display:inline-block;padding:12px 16px;background:#062e2f;border-left:3px solid #34d399;border-radius:6px;color:#ffffff;">${cleanMessage}</span>`,
           footerNote: "Sent via Ping Me.",
         }),
       });
