@@ -54,5 +54,7 @@ Use `npm run build` as the build command and `dist` as the output directory.
 The included `frontend/vercel.json` rewrites app routes to the SPA entry point.
 
 Set `VITE_BACKEND_URL` to your Render service URL, without a trailing slash, in
-Vercel's project environment variables. Redeploy after changing it. This one
-variable is used for both the auth context and Redux API.
+Vercel's project environment variables, then redeploy. The frontend uses this
+setting for both the auth context and Redux API and falls back to
+`https://complete-auth-rj5k.onrender.com` in production if the setting is
+missing or points to localhost.

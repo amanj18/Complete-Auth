@@ -1,11 +1,10 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-
-const baseUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
+import { backendUrl } from "../../config/api";
 
 export const authApi = createApi({
   reducerPath: "authApi",
   baseQuery: fetchBaseQuery({
-    baseUrl,
+    baseUrl: backendUrl,
     credentials: "include",
   }),
   tagTypes: ["User"],

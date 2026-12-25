@@ -3,6 +3,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import { fetchWithLoading } from "../common/fetchWithLoading";
 import { t } from "../common/i18n";
+import { backendUrl } from "../config/api";
 import { AppContextType, UserData } from "../types";
 
 export const AppContent = createContext<AppContextType>({} as AppContextType);
@@ -10,8 +11,6 @@ export const AppContent = createContext<AppContextType>({} as AppContextType);
 export const AppContextProvider = ({ children }: { children: ReactNode }) => {
   axios.defaults.withCredentials = true; // Ensure cookies are sent with requests
 
-  const backendUrl =
-    import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userData, setUserData] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
