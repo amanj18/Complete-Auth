@@ -1,0 +1,39 @@
+// ============================================
+// Ping Me — Central Theme Variables
+// Edit these values to re-theme the entire app
+// ============================================
+
+$theme-bg-start: #062e2f;
+$theme-bg-mid: #0d4443;
+$theme-bg-end: #135954;
+
+$theme-surface: #124e4c;
+$theme-toast-start: rgba(18, 78, 76, 0.96);
+$theme-toast-end: rgba(7, 46, 47, 0.96);
+
+$theme-primary: #059669;       // emerald-600 (strong contrast with white text)
+$theme-primary-hover: #047857; // emerald-700
+$theme-primary-dark: #065f46;  // emerald-800
+$theme-accent: #6ee7b7;        // emerald-300
+$theme-accent-soft: #a7f3d0;   // emerald-200
+
+$theme-progress-start: #34d399;
+$theme-progress-end: #2dd4bf;
+
+:root {
+  --bg-start: #{$theme-bg-start};
+  --bg-mid: #{$theme-bg-mid};
+  --bg-end: #{$theme-bg-end};
+  --bg-gradient: linear-gradient(135deg, #{$theme-bg-start}, #{$theme-bg-mid}, #{$theme-bg-end});
+
+  --surface-tint: #{$theme-surface};
+  --toast-bg: linear-gradient(135deg, #{$theme-toast-start}, #{$theme-toast-end});
+
+  --color-primary: #{$theme-primary};
+  --color-primary-hover: #{$theme-primary-hover};
+  --color-primary-dark: #{$theme-primary-dark};
+  --color-accent: #{$theme-accent};
+  --color-accent-soft: #{$theme-accent-soft};
+
+  --progress-gradient: linear-gradient(90deg, #{$theme-progress-start}, #{$theme-progress-end});
+}

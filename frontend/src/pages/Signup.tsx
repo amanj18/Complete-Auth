@@ -126,7 +126,7 @@ const Signup = () => {
 
             <p className="text-sm text-white/75 text-center mt-4">
               {t("signup.haveAccount")}{" "}
-              <Link to="/login" className="text-blue-300 hover:text-blue-200 font-medium underline ml-1">
+              <Link to="/login" className="text-[var(--color-accent)] hover:text-[var(--color-accent-soft)] font-medium underline ml-1">
                 {t("common.login")}
               </Link>
             </p>

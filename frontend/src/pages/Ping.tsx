@@ -159,7 +159,7 @@ const Ping = () => {
               className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition ${
                 pushEnabled
                   ? "border-emerald-300/30 bg-emerald-400/15 text-emerald-100 cursor-default"
-                  : "border-sky-300/30 bg-sky-400/15 hover:bg-sky-400/25 text-sky-100 cursor-pointer disabled:opacity-50"
+                  : "border-[var(--color-accent)]/30 bg-emerald-400/15 hover:bg-emerald-400/25 text-emerald-100 cursor-pointer disabled:opacity-50"
               }`}
             >
               {pushEnabled ? <FaCheck /> : <FaBell />}
@@ -181,7 +181,7 @@ const Ping = () => {
                 value={recipientEmail}
                 onChange={(e) => setRecipientEmail(e.target.value)}
                 placeholder="friend@example.com"
-                className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white placeholder-white/40 focus:border-sky-400 focus:outline-none"
+                className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white placeholder-white/40 focus:border-[var(--color-accent)] focus:outline-none"
                 required
               />
             </div>
@@ -213,7 +213,7 @@ const Ping = () => {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Write a quick ping..."
-                className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white placeholder-white/40 focus:border-sky-400 focus:outline-none resize-none"
+                className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white placeholder-white/40 focus:border-[var(--color-accent)] focus:outline-none resize-none"
                 required
               />
             </div>
@@ -221,7 +221,7 @@ const Ping = () => {
             <button
               type="submit"
               disabled={sending}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-500 hover:bg-blue-400 py-3 px-4 text-sm font-semibold text-white shadow-lg transition cursor-pointer disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] py-3 px-4 text-sm font-semibold text-white shadow-lg transition cursor-pointer disabled:opacity-50"
             >
               <FaPaperPlane />
               {sending ? "Sending..." : "Send Ping"}

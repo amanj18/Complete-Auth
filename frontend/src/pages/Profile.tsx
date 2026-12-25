@@ -52,7 +52,7 @@ const Profile = () => {
         <section className="w-full max-w-2xl rounded-[2rem] border border-white/15 bg-white/[0.08] p-6 shadow-2xl shadow-slate-950/20 backdrop-blur-2xl sm:p-9">
           <div className="mb-8">
             <div className="mb-6 flex items-center justify-between gap-4">
-              <p className="text-sm font-medium text-blue-200">
+              <p className="text-sm font-medium text-[var(--color-accent-soft)]">
                 {t("profile.settings")}
               </p>
               <button
@@ -92,7 +92,7 @@ const Profile = () => {
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder={t("profile.enterFullName")}
                 autoComplete="name"
-                className="box-border w-full rounded-xl border border-white/15 bg-slate-950/20 px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-blue-300/70 focus:ring-2 focus:ring-blue-300/20"
+                className="box-border w-full rounded-xl border border-white/15 bg-slate-950/20 px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-[var(--color-accent)]/70 focus:ring-2 focus:ring-emerald-300/20"
               />
             </div>
 
@@ -114,7 +114,7 @@ const Profile = () => {
                       key={value}
                       className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-2 py-3.5 text-sm capitalize transition-colors focus-within:ring-2 focus-within:ring-blue-300/40 ${
                         selected
-                          ? "border-blue-200/70 bg-blue-400/20 text-white shadow-sm shadow-blue-950/20 ring-1 ring-blue-200/30"
+                          ? "border-emerald-200/70 bg-emerald-400/20 text-white shadow-sm shadow-emerald-950/20 ring-1 ring-emerald-200/30"
                           : "border-white/15 bg-slate-950/15 text-sky-100/70 hover:bg-white/[0.07]"
                       }`}
                     >
@@ -131,7 +131,7 @@ const Profile = () => {
                       {selected && (
                         <FaCheckCircle
                           aria-hidden="true"
-                          className="text-blue-200"
+                          className="text-[var(--color-accent-soft)]"
                         />
                       )}
                     </label>
@@ -144,7 +144,7 @@ const Profile = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="group inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-blue-500 px-6 font-semibold text-white shadow-lg shadow-blue-950/25 transition duration-300 hover:-translate-y-0.5 hover:bg-blue-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-200 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 sm:w-auto"
+                className="group inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[var(--color-primary)] px-6 font-semibold text-white shadow-lg shadow-emerald-950/25 transition duration-300 hover:-translate-y-0.5 hover:bg-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent-soft)] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 sm:w-auto"
               >
                 {loading ? t("profile.savingChanges") : t("profile.saveChanges")}
                 {!loading && (

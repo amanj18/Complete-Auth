@@ -79,7 +79,7 @@ const Login = () => {
               error={errors.password?.message}
             />
 
-            <div className="text-xs text-blue-300 hover:text-blue-200 cursor-pointer text-right mb-4">
+            <div className="text-xs text-[var(--color-accent)] hover:text-[var(--color-accent-soft)] cursor-pointer text-right mb-4">
               <button
                 type="button"
                 onClick={() => navigate("/reset-password")}
@@ -97,7 +97,7 @@ const Login = () => {
 
             <p className="text-sm text-white/75 text-center mt-4">
               {t("login.noAccount")}{" "}
-              <Link to="/signup" className="text-blue-300 hover:text-blue-200 font-medium underline ml-1">
+              <Link to="/signup" className="text-[var(--color-accent)] hover:text-[var(--color-accent-soft)] font-medium underline ml-1">
                 {t("common.signup")}
               </Link>
             </p>

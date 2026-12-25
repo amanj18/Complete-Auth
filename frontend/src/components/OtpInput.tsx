@@ -50,7 +50,7 @@ const OtpInputGroup = ({ control, setValue, name = "otp", error }) => {
                     setValue(name, val);
                   }, inputRefs)
                 }
-                className="w-10 h-12 text-center text-lg font-bold rounded-lg bg-black/30 text-white border border-white/25 focus:border-blue-400 focus:outline-none"
+                className="w-10 h-12 text-center text-lg font-bold rounded-lg bg-black/30 text-white border border-white/25 focus:border-[var(--color-accent)] focus:outline-none"
               />
             )}
           />

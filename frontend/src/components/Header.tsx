@@ -23,7 +23,7 @@ const Header = () => {
     <header className="relative z-10 flex min-h-[calc(100vh-72px)] items-center px-5 py-12 sm:px-8 lg:py-16">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
         <div className="min-w-0 text-center lg:text-left">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-4 py-2 text-sm text-blue-100 shadow-lg shadow-sky-950/10 backdrop-blur-md">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-4 py-2 text-sm text-emerald-100 shadow-lg shadow-teal-950/10 backdrop-blur-md">
             <FaRegFaceSmileBeam className="text-amber-300" />
             <span>{t("home.eyebrow")}</span>
           </div>
@@ -43,7 +43,7 @@ const Header = () => {
             {isLoggedIn ? (
               <>
                 <button
-                  className="group inline-flex min-h-12 cursor-pointer items-center justify-center gap-3 rounded-full bg-blue-500 px-7 font-semibold text-white shadow-lg shadow-blue-950/30 transition duration-300 hover:-translate-y-0.5 hover:bg-blue-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-200"
+                  className="group inline-flex min-h-12 cursor-pointer items-center justify-center gap-3 rounded-full bg-[var(--color-primary)] px-7 font-semibold text-white shadow-lg shadow-emerald-950/30 transition duration-300 hover:-translate-y-0.5 hover:bg-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent-soft)]"
                   onClick={() => navigate("/ping")}
                 >
                   Send a Ping
@@ -59,7 +59,7 @@ const Header = () => {
             ) : (
               <>
                 <button
-                  className="group inline-flex min-h-12 cursor-pointer items-center justify-center gap-3 rounded-full bg-blue-500 px-7 font-semibold text-white shadow-lg shadow-blue-950/30 transition duration-300 hover:-translate-y-0.5 hover:bg-blue-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-200"
+                  className="group inline-flex min-h-12 cursor-pointer items-center justify-center gap-3 rounded-full bg-[var(--color-primary)] px-7 font-semibold text-white shadow-lg shadow-emerald-950/30 transition duration-300 hover:-translate-y-0.5 hover:bg-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent-soft)]"
                   onClick={handleGetStarted}
                 >
                   {t("home.getStarted")}
@@ -129,7 +129,7 @@ const Header = () => {
               </div>
 
               <div className="mt-6 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.06] p-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-300/10 text-blue-200">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-300/10 text-emerald-200">
                   <FaEnvelope />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -154,7 +154,7 @@ const Header = () => {
             </div>
           </div>
 
-          <div className="absolute -left-5 top-16 hidden animate-float-slow items-center gap-3 rounded-2xl border border-white/20 bg-[#164b63]/80 px-4 py-3 shadow-xl backdrop-blur-xl sm:flex">
+          <div className="absolute -left-5 top-16 hidden animate-float-slow items-center gap-3 rounded-2xl border border-white/20 bg-[var(--surface-tint)]/80 px-4 py-3 shadow-xl backdrop-blur-xl sm:flex">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-300/15 text-lg text-amber-200">
               <FaRegFaceSmileBeam />
             </span>
@@ -165,7 +165,7 @@ const Header = () => {
               </p>
             </div>
           </div>
-          <div className="absolute -bottom-1 -right-3 hidden animate-float-slow-delayed items-center gap-3 rounded-2xl border border-white/20 bg-[#164b63]/85 px-4 py-3 shadow-xl backdrop-blur-xl sm:flex">
+          <div className="absolute -bottom-1 -right-3 hidden animate-float-slow-delayed items-center gap-3 rounded-2xl border border-white/20 bg-[var(--surface-tint)]/85 px-4 py-3 shadow-xl backdrop-blur-xl sm:flex">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-300/15 text-emerald-200">
               <FaCheck />
             </span>

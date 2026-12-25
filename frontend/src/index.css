@@ -6,15 +6,15 @@
 }
 
 html {
-  background-color: #134e6f;
+  background-color: var(--bg-end);
   overflow-x: clip;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: linear-gradient(135deg, #06283d, #0d3b54, #134e6f);
-  background-color: #134e6f;
+  background: var(--bg-gradient);
+  background-color: var(--bg-end);
   overflow-x: clip;
   color: #ffffff;
 }
@@ -34,11 +34,7 @@ body {
   padding: 12px 14px;
   border: 1px solid rgb(255 255 255 / 14%);
   border-radius: 16px;
-  background: linear-gradient(
-    135deg,
-    rgb(22 75 99 / 96%),
-    rgb(8 44 66 / 96%)
-  );
+  background: var(--toast-bg);
   color: #fff;
   box-shadow: 0 16px 40px rgb(2 20 35 / 35%);
   backdrop-filter: blur(20px);
@@ -70,7 +66,7 @@ body {
 
 .Toastify__toast.app-toast .app-toast-progress {
   height: 3px;
-  background: linear-gradient(90deg, #60a5fa, #67e8f9);
+  background: var(--progress-gradient);
 }
 
 .Toastify__toast--success.app-toast .app-toast-progress {

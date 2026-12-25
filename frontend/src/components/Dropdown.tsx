@@ -138,7 +138,7 @@ const UserDropdown = ({
     <div className="relative" ref={dropdownRef}>
       <button
         aria-label={t("nav.accountMenu")}
-        className="w-10 h-10 rounded-full bg-white text-[#06283d] font-bold flex items-center justify-center shadow-md hover:scale-105 transition-transform cursor-pointer"
+        className="w-10 h-10 rounded-full bg-white text-[#062e2f] font-bold flex items-center justify-center shadow-md hover:scale-105 transition-transform cursor-pointer"
         onClick={() => setDropdownOpen((prev) => !prev)}
       >
         {userData?.name ? userData.name[0].toUpperCase() : ""}
@@ -153,7 +153,7 @@ const UserDropdown = ({
                 navigate("/");
               }}
             >
-              <FaHome className="text-blue-600" /> {t("nav.home")}
+              <FaHome className="text-[var(--color-primary-dark)]" /> {t("nav.home")}
             </button>
           )}
           {!userData.isAccountVerified && location.pathname !== "/email-verify" && (
@@ -173,11 +173,11 @@ const UserDropdown = ({
                 navigate("/profile");
               }}
             >
-              <FaEdit className="text-blue-600" /> {t("nav.editProfile")}
+              <FaEdit className="text-[var(--color-primary-dark)]" /> {t("nav.editProfile")}
             </button>
           )}
           <button
-            className="w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-red-50 text-red-600 transition-colors cursor-pointer text-left"
+            className="w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-emerald-50 text-emerald-700 transition-colors cursor-pointer text-left"
             onClick={() => {
               setDropdownOpen(false);
               setShowDeleteOverlay(true);
@@ -199,7 +199,7 @@ const UserDropdown = ({
             onClick={() => openLogoutConfirmation(true)}
             disabled={logoutLoadingAny}
           >
-            <FaSignOutAlt className="text-red-600" />
+            <FaSignOutAlt className="text-emerald-700" />
             {t("nav.logoutAll")}
           </button>
         </div>
@@ -231,7 +231,7 @@ const UserDropdown = ({
               type="button"
               onClick={handleConfirmLogout}
               disabled={logoutLoadingAny}
-              className="w-full cursor-pointer rounded-xl bg-rose-500 px-4 py-3 font-semibold text-white transition-colors hover:bg-rose-400 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+              className="w-full cursor-pointer rounded-xl bg-[var(--color-primary)] px-4 py-3 font-semibold text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
               {logoutLoadingAny
                 ? t(
@@ -273,14 +273,14 @@ const UserDropdown = ({
               onChange={(e) => setDeletePassword(e.target.value)}
               required
               placeholder={t("deleteAccount.passwordRequired")}
-              className="box-border w-full rounded-xl border border-white/15 bg-slate-950/20 px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-white/40 focus:border-blue-300/70 focus:ring-2 focus:ring-blue-300/20"
+              className="box-border w-full rounded-xl border border-white/15 bg-slate-950/20 px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-white/40 focus:border-[var(--color-accent)]/70 focus:ring-2 focus:ring-emerald-300/20"
             />
           </div>
 
           <button
             type="submit"
             disabled={deleteLoading}
-            className="w-full cursor-pointer rounded-xl border border-rose-300/20 bg-rose-500/90 px-4 py-3.5 font-semibold text-white shadow-lg shadow-rose-950/20 transition-colors hover:bg-rose-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-200 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full cursor-pointer rounded-xl border border-emerald-300/20 bg-[var(--color-primary)] px-4 py-3.5 font-semibold text-white shadow-lg shadow-emerald-950/20 transition-colors hover:bg-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-soft)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {deleteLoading
               ? t("deleteAccount.deleting")
@@ -304,7 +304,7 @@ const UserDropdown = ({
                 closeVerifyOverlay();
                 navigate("/email-verify");
               }}
-              className="w-full cursor-pointer rounded-xl bg-blue-500 px-4 py-3 font-semibold text-white transition-colors hover:bg-blue-400"
+              className="w-full cursor-pointer rounded-xl bg-[var(--color-primary)] px-4 py-3 font-semibold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
             >
               {t("emailVerify.enterCode")}
             </button>
@@ -329,13 +329,13 @@ const UserDropdown = ({
                 autoComplete="email"
                 required
                 disabled={verifyLoading}
-                className="box-border w-full rounded-xl border border-white/15 bg-slate-950/20 px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-white/40 focus:border-blue-300/70 focus:ring-2 focus:ring-blue-300/20 disabled:opacity-60"
+                className="box-border w-full rounded-xl border border-white/15 bg-slate-950/20 px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-white/40 focus:border-[var(--color-accent)]/70 focus:ring-2 focus:ring-emerald-300/20 disabled:opacity-60"
               />
             </div>
             <button
               type="submit"
               disabled={verifyLoading}
-              className="w-full cursor-pointer rounded-xl bg-blue-500 px-4 py-3 font-semibold text-white transition-colors hover:bg-blue-400 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full cursor-pointer rounded-xl bg-[var(--color-primary)] px-4 py-3 font-semibold text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {verifyLoading
                 ? t("emailVerify.sending")

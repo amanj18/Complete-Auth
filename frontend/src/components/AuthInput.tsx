@@ -22,7 +22,7 @@ const AuthInput: React.FC<AuthInputProps> = ({
 
   return (
     <div className="mb-3">
-      <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg bg-white/10 border border-white/20 focus-within:border-blue-400 transition-colors">
+      <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg bg-white/10 border border-white/20 focus-within:border-[var(--color-accent)] transition-colors">
         {Icon && <Icon className="text-white/70 shrink-0" />}
         <input
           type={isPasswordType ? (isVisible ? "text" : "password") : type}
