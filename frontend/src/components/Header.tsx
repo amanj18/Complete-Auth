@@ -40,41 +40,42 @@ const Header = () => {
           </p>
 
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
-            <button
-              className="group inline-flex min-h-12 cursor-pointer items-center justify-center gap-3 rounded-full bg-blue-500 px-7 font-semibold text-white shadow-lg shadow-blue-950/30 transition duration-300 hover:-translate-y-0.5 hover:bg-blue-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-200"
-              onClick={handleGetStarted}
-            >
-              {isLoggedIn ? t("home.goToProfile") : t("home.getStarted")}
-              <FaArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
-            </button>
-            {isLoggedIn && (
-              <button
-                className="min-h-12 cursor-pointer rounded-full border border-sky-300/30 bg-sky-400/15 px-7 font-medium text-sky-100 backdrop-blur-md transition duration-300 hover:bg-sky-400/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-200"
-                onClick={() => navigate("/ping")}
-              >
-                Send a Ping
-              </button>
-            )}
-            {!isLoggedIn && (
-              <button
-                className="min-h-12 cursor-pointer rounded-full border border-white/20 bg-white/[0.06] px-7 font-medium text-white/90 backdrop-blur-md transition duration-300 hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/70"
-                onClick={() => navigate("/login")}
-              >
-                {t("home.signIn")}
-              </button>
+            {isLoggedIn ? (
+              <>
+                <button
+                  className="group inline-flex min-h-12 cursor-pointer items-center justify-center gap-3 rounded-full bg-blue-500 px-7 font-semibold text-white shadow-lg shadow-blue-950/30 transition duration-300 hover:-translate-y-0.5 hover:bg-blue-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-200"
+                  onClick={() => navigate("/ping")}
+                >
+                  Send a Ping
+                  <FaArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
+                </button>
+                <button
+                  className="min-h-12 cursor-pointer rounded-full border border-white/20 bg-white/[0.06] px-7 font-medium text-white/90 backdrop-blur-md transition duration-300 hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/70"
+                  onClick={handleGetStarted}
+                >
+                  {t("home.goToProfile")}
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  className="group inline-flex min-h-12 cursor-pointer items-center justify-center gap-3 rounded-full bg-blue-500 px-7 font-semibold text-white shadow-lg shadow-blue-950/30 transition duration-300 hover:-translate-y-0.5 hover:bg-blue-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-200"
+                  onClick={handleGetStarted}
+                >
+                  {t("home.getStarted")}
+                  <FaArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
+                </button>
+                <button
+                  className="min-h-12 cursor-pointer rounded-full border border-white/20 bg-white/[0.06] px-7 font-medium text-white/90 backdrop-blur-md transition duration-300 hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/70"
+                  onClick={() => navigate("/login")}
+                >
+                  {t("home.signIn")}
+                </button>
+              </>
             )}
           </div>
 
-          <div className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-sky-100/75 lg:justify-start">
-            <span className="inline-flex items-center gap-2">
-              <FaCheck className="text-emerald-300" />
-              {t("home.simpleSetup")}
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <FaCheck className="text-emerald-300" />
-              {t("home.profileYourWay")}
-            </span>
-          </div>
+          <div className="mt-10" />
         </div>
 
         <div className="relative mx-auto w-full max-w-[28rem] overflow-x-clip py-6">
@@ -149,35 +150,6 @@ const Header = () => {
                     className="text-emerald-300"
                   />
                 )}
-              </div>
-            </div>
-
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-4">
-                <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-violet-300/10 text-violet-200">
-                  <FaUser />
-                </span>
-                <p className="text-sm font-semibold text-white">
-                  {t("home.yourProfile")}
-                </p>
-                <p className="mt-1 text-xs leading-5 text-sky-100/60">
-                  {t("home.makeItYours")}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-4">
-                <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-300/10 text-emerald-200">
-                  <FaCheck />
-                </span>
-                <p className="text-sm font-semibold text-white">
-                  {isLoggedIn && userData?.isAccountVerified
-                    ? t("home.allSet")
-                    : t("home.easySetup")}
-                </p>
-                <p className="mt-1 text-xs leading-5 text-sky-100/60">
-                  {isLoggedIn && userData?.isAccountVerified
-                    ? t("home.accountVerified")
-                    : t("home.setupSteps")}
-                </p>
               </div>
             </div>
           </div>

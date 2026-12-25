@@ -17,10 +17,3 @@ export const sendPingMessage = (
   axios.post(`${backendUrl}/api/ping/send`, payload, {
     withCredentials: true,
   });
-
-export const fetchGoogleContacts = (backendUrl: string, accessToken: string) =>
-  axios.post(
-    `${backendUrl}/api/ping/contacts`,
-    { accessToken },
-    { withCredentials: true }
-  );
