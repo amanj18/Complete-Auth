@@ -2,7 +2,7 @@ import User from "../models/user.models.js";
 import bcrypt from "bcryptjs";
 import { OAuth2Client } from "google-auth-library";
 import genTokenAndSetCookie from "../utils/genToken.js";
-import { createMailOptions, sendEmail } from "../utils/mailer.js";
+import { buildEmailTemplate, createMailOptions, sendEmail } from "../utils/mailer.js";
 
 export const signup = async (req, res) => {
     try {
@@ -33,9 +33,13 @@ export const signup = async (req, res) => {
             // Send welcome email
             const mailOptions = createMailOptions({
                 to: newUser.email,
-                subject: "Welcome to our service",
-                text: `Welcome, ${newUser.fullName}`,
-                html: `<h1>Welcome ${newUser.fullName}</h1><p>Your account has been created successfully.</p>`,
+                subject: "Welcome to Ping Me",
+                text: `Welcome, ${newUser.fullName}! Your account has been created successfully.`,
+                html: buildEmailTemplate({
+                    title: "Welcome to Ping Me",
+                    greeting: `Hi ${newUser.fullName},`,
+                    message: "Your account has been created successfully. You're all set to explore your space and manage your profile.",
+                }),
             });
 
             await newUser.save(); // Save user to database
@@ -164,9 +168,13 @@ export const googleAuth = async (req, res) => {
         if (isNewUser) {
             const mailOptions = createMailOptions({
                 to: user.email,
-                subject: "Welcome to our service",
-                text: `Welcome, ${user.fullName}`,
-                html: `<h1>Welcome ${user.fullName}</h1><p>Your account has been created successfully.</p>`,
+                subject: "Welcome to Ping Me",
+                text: `Welcome, ${user.fullName}! Your account has been created successfully.`,
+                html: buildEmailTemplate({
+                    title: "Welcome to Ping Me",
+                    greeting: `Hi ${user.fullName},`,
+                    message: "Your account has been created with Google. You're all set to explore your space and manage your profile.",
+                }),
             });
             void sendEmail(mailOptions);
         }
@@ -240,9 +248,14 @@ export const sendVerifyOtp = async (req, res) => {
 
     const mailOptions = createMailOptions({
       to: user.email,
-      subject: "Verify Your Account",
-      text: `Your verification OTP is: ${otp}`,
-      html: `<h3>Your OTP is</h3><p><b>${otp}</b></p><p>This OTP will expire in 10 minutes.</p>`,
+      subject: "Verify Your Ping Me Account",
+      text: `Your verification OTP is: ${otp}. It expires in 10 minutes.`,
+      html: buildEmailTemplate({
+        title: "Verify Your Account",
+        greeting: `Hi ${user.fullName || "there"},`,
+        message: "Use the verification code below to verify your email address. This code expires in 10 minutes.",
+        otp,
+      }),
     });
 
     const isEmailSent = await sendEmail(mailOptions);
@@ -347,9 +360,14 @@ export const sendPasswordResetOtp = async (req, res) => {
 
     const mailOptions = createMailOptions({
       to: user.email,
-      subject: "Reset Your Password",
-      text: `Your password reset OTP is: ${otp}`,
-      html: `<h3>Your OTP is</h3><p><b>${otp}</b></p><p>This OTP will expire in 10 minutes.</p>`,
+      subject: "Reset Your Ping Me Password",
+      text: `Your password reset OTP is: ${otp}. It expires in 10 minutes.`,
+      html: buildEmailTemplate({
+        title: "Reset Your Password",
+        greeting: `Hi ${user.fullName || "there"},`,
+        message: "We received a request to reset your password. Enter the code below to continue. This code expires in 10 minutes.",
+        otp,
+      }),
     });
 
     const isEmailSent = await sendEmail(mailOptions);

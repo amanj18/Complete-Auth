@@ -22,13 +22,13 @@ const Header = () => {
   return (
     <header className="relative z-10 flex min-h-[calc(100vh-72px)] items-center px-5 py-12 sm:px-8 lg:py-16">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-        <div className="text-center lg:text-left">
+        <div className="min-w-0 text-center lg:text-left">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-4 py-2 text-sm text-blue-100 shadow-lg shadow-sky-950/10 backdrop-blur-md">
             <FaRegFaceSmileBeam className="text-amber-300" />
             <span>{t("home.eyebrow")}</span>
           </div>
 
-          <h1 className="mx-auto max-w-2xl text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl lg:mx-0 lg:text-6xl">
+          <h1 className="mx-auto max-w-2xl break-words [overflow-wrap:anywhere] text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl lg:mx-0 lg:text-6xl">
             {isLoggedIn && userData?.name
               ? t("home.loggedInTitle", { name: userData.name })
               : t("home.guestTitle")}
