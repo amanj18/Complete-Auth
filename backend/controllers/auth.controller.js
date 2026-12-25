@@ -37,11 +37,8 @@ export const signup = async (req, res) => {
                 html: `<h1>Welcome ${newUser.fullName}</h1><p>Your account has been created successfully.</p>`,
             });
 
-            await sendEmail(mailOptions); // Send email to user
-
-            // Generate token and set cookie 
-            genTokenAndSetCookie(newUser._id, res);
             await newUser.save(); // Save user to database
+            genTokenAndSetCookie(newUser._id, res);
 
             // Send response with user data
             res.status(201).json({
@@ -52,6 +49,8 @@ export const signup = async (req, res) => {
                 success: true,
             })
             console.log("User created successfully");
+            // Welcome email delivery should not hold the signup response on SMTP.
+            void sendEmail(mailOptions);
         }
         else {
             res.status(400).json({ error: "Invalid user data" });
