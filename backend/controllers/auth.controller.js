@@ -1,5 +1,6 @@
 import User from "../models/user.models.js";
 import bcrypt from "bcryptjs";
+import { OAuth2Client } from "google-auth-library";
 import genTokenAndSetCookie from "../utils/genToken.js";
 import { createMailOptions, sendEmail } from "../utils/mailer.js";
 
@@ -89,6 +90,79 @@ export const login = async (req, res) => {
         res.status(500).send("Internal Server Error")
     }
 }
+
+export const googleAuth = async (req, res) => {
+    try {
+        const { credential } = req.body;
+
+        if (!credential) {
+            return res.status(400).json({ message: "Google credential is required", success: false });
+        }
+
+        if (!process.env.GOOGLE_CLIENT_ID) {
+            return res.status(500).json({ message: "Google OAuth is not configured on the server", success: false });
+        }
+
+        const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+        const ticket = await googleClient.verifyIdToken({
+            idToken: credential,
+            audience: process.env.GOOGLE_CLIENT_ID,
+        });
+
+        const payload = ticket.getPayload();
+        if (!payload || !payload.email) {
+            return res.status(400).json({ message: "Invalid Google token payload", success: false });
+        }
+
+        const { sub: googleId, email, name, picture, email_verified: emailVerified } = payload;
+
+        let user = await User.findOne({ email });
+
+        if (!user) {
+            user = new User({
+                fullName: name || email.split("@")[0],
+                email,
+                googleId,
+                authProvider: "google",
+                profilePic: picture || "",
+                isAccountVerified: Boolean(emailVerified),
+            });
+            await user.save();
+        } else {
+            let needsSave = false;
+            if (!user.googleId) {
+                user.googleId = googleId;
+                needsSave = true;
+            }
+            if (!user.profilePic && picture) {
+                user.profilePic = picture;
+                needsSave = true;
+            }
+            if (!user.isAccountVerified && emailVerified) {
+                user.isAccountVerified = true;
+                needsSave = true;
+            }
+            if (needsSave) {
+                await user.save();
+            }
+        }
+
+        genTokenAndSetCookie(user._id, res, user.tokenVersion);
+
+        res.status(200).json({
+            _id: user._id,
+            email: user.email,
+            fullName: user.fullName,
+            profilePic: user.profilePic,
+            isAccountVerified: user.isAccountVerified,
+            success: true,
+        });
+        console.log("User authenticated with Google successfully");
+    } catch (err) {
+        console.log("Error in Google Auth", err);
+        res.status(401).json({ message: "Google authentication failed", success: false });
+    }
+};
 
 export const logout = async (req, res) => {
     try {

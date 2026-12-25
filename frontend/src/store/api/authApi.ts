@@ -26,6 +26,14 @@ export const authApi = createApi({
       }),
       invalidatesTags: ["User"],
     }),
+    googleAuth: builder.mutation({
+      query: (credential) => ({
+        url: "/api/auth/google",
+        method: "POST",
+        body: { credential },
+      }),
+      invalidatesTags: ["User"],
+    }),
     logout: builder.mutation({
       query: () => ({
         url: "/api/auth/logout",
@@ -99,6 +107,7 @@ export const authApi = createApi({
 export const {
   useSignupMutation,
   useLoginMutation,
+  useGoogleAuthMutation,
   useLogoutMutation,
   useLogoutAllMutation,
   useLazyIsAuthQuery,

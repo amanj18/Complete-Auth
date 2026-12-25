@@ -14,6 +14,7 @@ import { signupSchema } from "../common/formValidation";
 
 import AuthInput from "../components/AuthInput";
 import AuthButton from "../components/Button";
+import GoogleAuthButton from "../components/GoogleAuthButton";
 import PasswordStrengthMeter from "../components/PassStrengthMeter";
 import Navbar from "../components/Navbar";
 
@@ -120,6 +121,8 @@ const Signup = () => {
               }
               disabled={isSubmitting}
             />
+
+            <GoogleAuthButton mode="signup" />
 
             <p className="text-sm text-white/75 text-center mt-4">
               {t("signup.haveAccount")}{" "}

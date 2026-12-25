@@ -14,6 +14,7 @@ import { loginSchema } from "../common/formValidation";
 // Reusable components
 import AuthInput from "../components/AuthInput";
 import Button from "../components/Button";
+import GoogleAuthButton from "../components/GoogleAuthButton";
 import Navbar from "../components/Navbar.jsx";
 
 const Login = () => {
@@ -91,6 +92,8 @@ const Login = () => {
               text={isSubmitting ? t("common.signingIn") : t("common.login")}
               disabled={isSubmitting}
             />
+
+            <GoogleAuthButton mode="login" />
 
             <p className="text-sm text-white/75 text-center mt-4">
               {t("login.noAccount")}{" "}

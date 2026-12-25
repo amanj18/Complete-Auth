@@ -1,5 +1,5 @@
 import express from 'express';
-import { login, logout, signup , logoutAll, sendVerifyOtp, verifyEmail, isAuthenticated, sendPasswordResetOtp, resetPassword} from '../controllers/auth.controller.js';
+import { login, logout, signup, googleAuth, logoutAll, sendVerifyOtp, verifyEmail, isAuthenticated, sendPasswordResetOtp, resetPassword} from '../controllers/auth.controller.js';
 import verifyToken from '../middleware/verifyToken.js'; // Middleware to protect routes
 
 const router = express.Router();
@@ -7,6 +7,8 @@ const router = express.Router();
 router.post('/signup',signup); // Sign up route
 
 router.post('/login',login); // Login route
+
+router.post('/google', googleAuth); // Google OAuth login/signup route
 
 router.post('/logout',logout); // Logout route
 
