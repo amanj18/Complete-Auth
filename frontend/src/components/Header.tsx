@@ -69,7 +69,7 @@ const Header = () => {
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-[28rem] py-6">
+        <div className="relative mx-auto w-full max-w-[28rem] overflow-x-clip py-6">
           <div className="absolute -inset-8 rounded-full bg-cyan-400/10 blur-3xl" />
           <div className="absolute -right-2 top-2 h-24 w-24 rounded-full bg-indigo-400/20 blur-2xl" />
           <div className="relative rounded-[2rem] border border-white/20 bg-white/[0.08] p-5 shadow-2xl shadow-slate-950/25 backdrop-blur-2xl sm:p-7">
