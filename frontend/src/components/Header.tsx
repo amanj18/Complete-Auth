@@ -47,6 +47,14 @@ const Header = () => {
               {isLoggedIn ? t("home.goToProfile") : t("home.getStarted")}
               <FaArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
             </button>
+            {isLoggedIn && (
+              <button
+                className="min-h-12 cursor-pointer rounded-full border border-sky-300/30 bg-sky-400/15 px-7 font-medium text-sky-100 backdrop-blur-md transition duration-300 hover:bg-sky-400/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-200"
+                onClick={() => navigate("/ping")}
+              >
+                Send a Ping
+              </button>
+            )}
             {!isLoggedIn && (
               <button
                 className="min-h-12 cursor-pointer rounded-full border border-white/20 bg-white/[0.06] px-7 font-medium text-white/90 backdrop-blur-md transition duration-300 hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/70"

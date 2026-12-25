@@ -10,6 +10,7 @@ import { useContext } from "react";
 import { AppContent } from "./context/AppContext";
 import Loader from "./components/Loader";
 import Profile from "./pages/Profile";
+import Ping from "./pages/Ping";
 import { t } from "./common/i18n";
 
 const App = () => {
@@ -29,6 +30,7 @@ const App = () => {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/ping" element={<Ping />} />
         <Route path="/email-verify" element={<EmailVerify />} />
         <Route path="/reset-password" element={<ResetPassword />} />
       </Routes>

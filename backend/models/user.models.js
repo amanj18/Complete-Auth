@@ -61,6 +61,15 @@ const userSchema = new mongoose.Schema({
         type: Number,
         default: 0
     },
+    pushSubscriptions: [
+        {
+            endpoint: { type: String, required: true },
+            keys: {
+                p256dh: { type: String, required: true },
+                auth: { type: String, required: true },
+            },
+        },
+    ],
     // createdAt , updatedAt => Member since <createdAt>
 }, { timestamps: true, });
 
