@@ -115,7 +115,10 @@ export const logoutAll = async (req, res) => {
     await user.save();
 
     res.cookie("jwt", "", { maxAge: 0 }); // Clear the cookie from the client side
-    res.status(200).json({ message: "Logged out from all devices" });
+    res.status(200).json({
+      message: "Logged out from all devices",
+      success: true,
+    });
     console.log("User logged out from all sessions");
     
   } catch (error) {

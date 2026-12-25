@@ -7,6 +7,7 @@ import OverlayPopup from "./Overlay"; // If you use the delete overlay
 import { t } from "../common/i18n";
 import {
   useLogoutMutation,
+  useLogoutAllMutation,
   useSendVerifyOtpMutation,
   useDeleteAccountMutation,
 } from "../store/api/authApi";
@@ -24,6 +25,8 @@ const UserDropdown = ({
   const dropdownRef = useRef(null);
 
   const [logout, { isLoading: logoutLoading }] = useLogoutMutation();
+  const [logoutAllSessions, { isLoading: logoutAllLoading }] =
+    useLogoutAllMutation();
   const [sendVerifyOtp, { isLoading: verifyLoading }] =
     useSendVerifyOtpMutation();
   const [deleteAccount, { isLoading: deleteLoading }] = useDeleteAccountMutation();
@@ -33,6 +36,8 @@ const UserDropdown = ({
   const [verificationSent, setVerificationSent] = useState(false);
   const [showDeleteOverlay, setShowDeleteOverlay] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
+  const [logoutConfirmation, setLogoutConfirmation] = useState(null);
+  const logoutLoadingAny = logoutLoading || logoutAllLoading;
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -44,16 +49,33 @@ const UserDropdown = ({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [setDropdownOpen]);
 
-  const handleLogout = async () => {
+  const openLogoutConfirmation = (allSessions = false) => {
+    setDropdownOpen(false);
+    setLogoutConfirmation(allSessions ? "all" : "current");
+  };
+
+  const closeLogoutConfirmation = () => {
+    if (!logoutLoadingAny) {
+      setLogoutConfirmation(null);
+    }
+  };
+
+  const handleConfirmLogout = async () => {
+    const allSessions = logoutConfirmation === "all";
     try {
-      const data = await logout(undefined).unwrap();
-      if (data.success) {
-        setIsLoggedIn(false);
-        setUserData(null);
-        navigate("/");
-      }
+      const data = await (
+        allSessions ? logoutAllSessions(undefined) : logout(undefined)
+      ).unwrap();
+      toast.success(
+        data.message ||
+          t(allSessions ? "logout.allSuccess" : "logout.currentSuccess"),
+      );
+      setIsLoggedIn(false);
+      setUserData(null);
+      setLogoutConfirmation(null);
+      navigate("/");
     } catch (error) {
-      toast.error(error?.data?.message || t("deleteAccount.logoutFailed"));
+      toast.error(error?.data?.message || t("logout.error"));
     }
   };
 
@@ -122,7 +144,7 @@ const UserDropdown = ({
         {userData?.name ? userData.name[0].toUpperCase() : ""}
       </button>
       {dropdownOpen && (
-        <div className="absolute right-0 mt-2 w-48 rounded-xl bg-white text-gray-800 shadow-xl py-2 z-50 border border-gray-100">
+        <div className="absolute right-0 mt-2 w-56 rounded-xl bg-white text-gray-800 shadow-xl py-2 z-50 border border-gray-100">
           {location.pathname !== "/" && (
             <button
               className="w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-gray-100 transition-colors cursor-pointer text-left"
@@ -166,14 +188,66 @@ const UserDropdown = ({
           </button>
           <button
             className="w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-gray-100 transition-colors cursor-pointer text-left"
-            onClick={handleLogout}
-            disabled={logoutLoading}
+            onClick={() => openLogoutConfirmation()}
+            disabled={logoutLoadingAny}
           >
             <FaSignOutAlt className="text-gray-600" />
-            {logoutLoading ? t("deleteAccount.loggingOut") : t("nav.logout")}
+            {t("nav.logout")}
+          </button>
+          <button
+            className="w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-gray-100 transition-colors cursor-pointer text-left"
+            onClick={() => openLogoutConfirmation(true)}
+            disabled={logoutLoadingAny}
+          >
+            <FaSignOutAlt className="text-red-600" />
+            {t("nav.logoutAll")}
           </button>
         </div>
       )}
+
+      <OverlayPopup
+        isOpen={logoutConfirmation !== null}
+        onClose={closeLogoutConfirmation}
+        title={t("logout.confirmTitle")}
+      >
+        <div className="space-y-5">
+          <p className="text-sm leading-6 text-white/75">
+            {t(
+              logoutConfirmation === "all"
+                ? "logout.confirmAllMessage"
+                : "logout.confirmCurrentMessage",
+            )}
+          </p>
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={closeLogoutConfirmation}
+              disabled={logoutLoadingAny}
+              className="w-full cursor-pointer rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 font-semibold text-white/80 transition-colors hover:bg-white/[0.12] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            >
+              {t("logout.cancel")}
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmLogout}
+              disabled={logoutLoadingAny}
+              className="w-full cursor-pointer rounded-xl bg-rose-500 px-4 py-3 font-semibold text-white transition-colors hover:bg-rose-400 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            >
+              {logoutLoadingAny
+                ? t(
+                    logoutConfirmation === "all"
+                      ? "logout.loggingOutAll"
+                      : "logout.loggingOut",
+                  )
+                : t(
+                    logoutConfirmation === "all"
+                      ? "logout.confirmAll"
+                      : "logout.confirmCurrent",
+                  )}
+            </button>
+          </div>
+        </div>
+      </OverlayPopup>
 
       {/* Overlay for Delete Account */}
       <OverlayPopup
