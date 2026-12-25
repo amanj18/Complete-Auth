@@ -117,6 +117,7 @@ export const googleAuth = async (req, res) => {
         const { sub: googleId, email, name, picture, email_verified: emailVerified } = payload;
 
         let user = await User.findOne({ email });
+        let isNewUser = false;
 
         if (!user) {
             user = new User({
@@ -128,6 +129,7 @@ export const googleAuth = async (req, res) => {
                 isAccountVerified: Boolean(emailVerified),
             });
             await user.save();
+            isNewUser = true;
         } else {
             let needsSave = false;
             if (!user.googleId) {
@@ -158,6 +160,16 @@ export const googleAuth = async (req, res) => {
             success: true,
         });
         console.log("User authenticated with Google successfully");
+
+        if (isNewUser) {
+            const mailOptions = createMailOptions({
+                to: user.email,
+                subject: "Welcome to our service",
+                text: `Welcome, ${user.fullName}`,
+                html: `<h1>Welcome ${user.fullName}</h1><p>Your account has been created successfully.</p>`,
+            });
+            void sendEmail(mailOptions);
+        }
     } catch (err) {
         console.log("Error in Google Auth", err);
         res.status(401).json({ message: "Google authentication failed", success: false });
