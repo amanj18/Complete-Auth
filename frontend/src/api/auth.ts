@@ -8,8 +8,8 @@ export const loginUser = (backendUrl, credentials) =>
 export const signupUser = (backendUrl, userData) =>
   axios.post(`${backendUrl}/api/auth/signup`, userData, { withCredentials: true });
 
-export const googleAuthUser = (backendUrl, credential) =>
-  axios.post(`${backendUrl}/api/auth/google`, { credential }, { withCredentials: true });
+export const googleAuthUser = (backendUrl, code) =>
+  axios.post(`${backendUrl}/api/auth/google`, { code }, { withCredentials: true });
 
 export const sendResetOtp = (backendUrl, email) =>
   axios.post(`${backendUrl}/api/auth/send-resetPassword-otp`, { email }, { withCredentials: true });

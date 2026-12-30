@@ -58,66 +58,74 @@ export const sendPing = async (req, res) => {
     const cleanMessage = message.trim();
     const recipientUser = await User.findOne({ email: recipientEmail.trim().toLowerCase() });
 
+    const subCount = recipientUser?.pushSubscriptions?.length || 0;
+    const webPushReady = configureWebPush();
+    console.log(`[Ping] From ${sender.email} -> ${recipientEmail} | userFound=${Boolean(recipientUser)} | pushSubs=${subCount} | webPushConfigured=${webPushReady}`);
+
     let pushSent = false;
 
-    if (recipientUser && recipientUser.pushSubscriptions?.length > 0 && configureWebPush()) {
-      const payload = JSON.stringify({
-        title: `Ping from ${sender.fullName}`,
-        body: cleanMessage,
-        url: "/",
-      });
+      if (recipientUser && subCount > 0 && webPushReady) {
+        const payload = JSON.stringify({
+          title: `Ping from ${sender.fullName}`,
+          body: cleanMessage,
+          url: "/",
+        });
 
-      const validSubscriptions = [];
-      for (const sub of recipientUser.pushSubscriptions) {
-        try {
-          await webpush.sendNotification(sub, payload);
-          validSubscriptions.push(sub);
-          pushSent = true;
-        } catch (err) {
-          // Drop expired/unsubscribed endpoints (404 / 410)
-          if (err.statusCode !== 404 && err.statusCode !== 410) {
+        const validSubscriptions = [];
+        for (const sub of recipientUser.pushSubscriptions) {
+          try {
+            await webpush.sendNotification(sub, payload);
+            console.log(`[Ping] Web push delivered to ${sub.endpoint?.slice(0, 45)}...`);
             validSubscriptions.push(sub);
+            pushSent = true;
+          } catch (err) {
+            console.error(`[Ping] Web push failed (${err.statusCode || "no-status"}):`, err.message);
+            // Drop expired/unsubscribed endpoints (404 / 410)
+            if (err.statusCode !== 404 && err.statusCode !== 410) {
+              validSubscriptions.push(sub);
+            }
           }
+        }
+
+        if (validSubscriptions.length !== recipientUser.pushSubscriptions.length) {
+          recipientUser.pushSubscriptions = validSubscriptions;
+          await recipientUser.save();
+          console.log(`[Ping] Cleaned up expired subscriptions. Remaining: ${validSubscriptions.length}`);
         }
       }
 
-      if (validSubscriptions.length !== recipientUser.pushSubscriptions.length) {
-        recipientUser.pushSubscriptions = validSubscriptions;
-        await recipientUser.save();
+      let emailSent = false;
+      if (!pushSent) {
+        console.log(`[Ping] Falling back to email for ${recipientEmail}`);
+        const displayName = recipientName || recipientUser?.fullName || "there";
+        const mailOptions = createMailOptions({
+          to: recipientEmail.trim(),
+          subject: `${sender.fullName} pinged you on Ping Me`,
+          text: `${sender.fullName} sent you a ping: "${cleanMessage}"`,
+          html: buildEmailTemplate({
+            title: `You got a Ping!`,
+            greeting: `Hi ${displayName},`,
+            message: `<strong>${sender.fullName}</strong> sent you a quick ping:<br/><br/><span style="display:inline-block;padding:12px 16px;background:#062e2f;border-left:3px solid #34d399;border-radius:6px;color:#ffffff;">${cleanMessage}</span>`,
+            footerNote: "Sent via Ping Me.",
+          }),
+        });
+        emailSent = await sendEmail(mailOptions);
       }
-    }
 
-    let emailSent = false;
-    if (!pushSent) {
-      const displayName = recipientName || recipientUser?.fullName || "there";
-      const mailOptions = createMailOptions({
-        to: recipientEmail.trim(),
-        subject: `${sender.fullName} pinged you on Ping Me`,
-        text: `${sender.fullName} sent you a ping: "${cleanMessage}"`,
-        html: buildEmailTemplate({
-          title: `You got a Ping!`,
-          greeting: `Hi ${displayName},`,
-          message: `<strong>${sender.fullName}</strong> sent you a quick ping:<br/><br/><span style="display:inline-block;padding:12px 16px;background:#062e2f;border-left:3px solid #34d399;border-radius:6px;color:#ffffff;">${cleanMessage}</span>`,
-          footerNote: "Sent via Ping Me.",
-        }),
+      if (!pushSent && !emailSent) {
+        return res.status(500).json({
+          message: "Could not deliver ping via push or email",
+          success: false,
+        });
+      }
+
+      res.status(200).json({
+        message: pushSent ? "Ping sent to their device!" : "Ping sent via email!",
+        delivery: pushSent ? "push" : "email",
+        success: true,
       });
-      emailSent = await sendEmail(mailOptions);
+    } catch (error) {
+      console.error("Error in sendPing:", error);
+      res.status(500).json({ message: "Failed to send ping", success: false });
     }
-
-    if (!pushSent && !emailSent) {
-      return res.status(500).json({
-        message: "Could not deliver ping via push or email",
-        success: false,
-      });
-    }
-
-    res.status(200).json({
-      message: pushSent ? "Ping sent to their device!" : "Ping sent via email!",
-      delivery: pushSent ? "push" : "email",
-      success: true,
-    });
-  } catch (error) {
-    console.error("Error in sendPing:", error);
-    res.status(500).json({ message: "Failed to send ping", success: false });
-  }
-};
+  };

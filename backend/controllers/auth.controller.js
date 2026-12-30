@@ -97,19 +97,29 @@ export const login = async (req, res) => {
 
 export const googleAuth = async (req, res) => {
     try {
-        const { credential } = req.body;
+        const { code } = req.body;
 
-        if (!credential) {
-            return res.status(400).json({ message: "Google credential is required", success: false });
+        if (!code) {
+            return res.status(400).json({ message: "Google authorization code is required", success: false });
         }
 
-        if (!process.env.GOOGLE_CLIENT_ID) {
+        if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
             return res.status(500).json({ message: "Google OAuth is not configured on the server", success: false });
         }
 
-        const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+        const googleClient = new OAuth2Client(
+            process.env.GOOGLE_CLIENT_ID,
+            process.env.GOOGLE_CLIENT_SECRET,
+            "postmessage"
+        );
+
+        const { tokens } = await googleClient.getToken(code);
+        if (!tokens?.id_token) {
+            return res.status(400).json({ message: "Failed to retrieve Google ID token", success: false });
+        }
+
         const ticket = await googleClient.verifyIdToken({
-            idToken: credential,
+            idToken: tokens.id_token,
             audience: process.env.GOOGLE_CLIENT_ID,
         });
 

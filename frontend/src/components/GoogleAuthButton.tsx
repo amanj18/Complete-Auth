@@ -8,21 +8,15 @@ declare global {
   interface Window {
     google?: {
       accounts: {
-        id: {
-          initialize: (config: {
+        oauth2: {
+          initCodeClient: (config: {
             client_id: string;
-            callback: (response: { credential?: string }) => void;
-          }) => void;
-          renderButton: (
-            parent: HTMLElement,
-            options: {
-              theme?: "outline" | "filled_blue" | "filled_black";
-              size?: "large" | "medium" | "small";
-              text?: "signin_with" | "signup_with" | "continue_with" | "signin";
-              shape?: "rectangular" | "pill" | "circle" | "square";
-              width?: number;
-            }
-          ) => void;
+            scope: string;
+            ux_mode?: "popup" | "redirect";
+            callback: (response: { code?: string; error?: string }) => void;
+          }) => {
+            requestCode: () => void;
+          };
         };
       };
     };
@@ -36,22 +30,23 @@ interface GoogleAuthButtonProps {
 const GoogleAuthButton: React.FC<GoogleAuthButtonProps> = ({ mode }) => {
   const { backendUrl, setIsLoggedIn, getUserData } = useContext(AppContent);
   const navigate = useNavigate();
-  const buttonContainerRef = useRef<HTMLDivElement | null>(null);
+  const codeClientRef = useRef<{ requestCode: () => void } | null>(null);
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
   useEffect(() => {
-    if (!clientId || !buttonContainerRef.current) return;
+    if (!clientId) return;
 
-    const handleCredentialResponse = async (response: {
-      credential?: string;
+    const handleCodeResponse = async (response: {
+      code?: string;
+      error?: string;
     }) => {
-      if (!response.credential) {
-        toast.error("Google sign-in failed. No credential received.");
+      if (response.error || !response.code) {
+        toast.error("Google sign-in failed. No authorization code received.");
         return;
       }
 
       try {
-        const { data } = await googleAuthUser(backendUrl, response.credential);
+        const { data } = await googleAuthUser(backendUrl, response.code);
         if (data.success) {
           setIsLoggedIn(true);
           await getUserData();
@@ -71,37 +66,42 @@ const GoogleAuthButton: React.FC<GoogleAuthButtonProps> = ({ mode }) => {
       }
     };
 
-    const initializeGoogleButton = () => {
-      if (!window.google?.accounts?.id || !buttonContainerRef.current) {
+    const initializeCodeClient = () => {
+      if (!window.google?.accounts?.oauth2) {
         return false;
       }
 
-      buttonContainerRef.current.innerHTML = "";
-      window.google.accounts.id.initialize({
+      codeClientRef.current = window.google.accounts.oauth2.initCodeClient({
         client_id: clientId,
-        callback: handleCredentialResponse,
-      });
-
-      window.google.accounts.id.renderButton(buttonContainerRef.current, {
-        theme: "outline",
-        size: "large",
-        text: mode === "signup" ? "signup_with" : "continue_with",
-        shape: "rectangular",
-        width: 320,
+        scope: "openid email profile",
+        ux_mode: "popup",
+        callback: handleCodeResponse,
       });
       return true;
     };
 
-    if (initializeGoogleButton()) return;
+    if (initializeCodeClient()) return;
 
     const timer = window.setInterval(() => {
-      if (initializeGoogleButton()) {
+      if (initializeCodeClient()) {
         window.clearInterval(timer);
       }
     }, 200);
 
     return () => window.clearInterval(timer);
   }, [backendUrl, clientId, getUserData, mode, navigate, setIsLoggedIn]);
+
+  const handleGoogleClick = () => {
+    if (!clientId) {
+      toast.info("Set VITE_GOOGLE_CLIENT_ID in frontend/.env to enable Google login.");
+      return;
+    }
+    if (!codeClientRef.current) {
+      toast.error("Google OAuth is still loading. Please try again.");
+      return;
+    }
+    codeClientRef.current.requestCode();
+  };
 
   return (
     <div className="mt-4">
@@ -111,21 +111,31 @@ const GoogleAuthButton: React.FC<GoogleAuthButtonProps> = ({ mode }) => {
         <div className="flex-1 h-px bg-white/20" />
       </div>
 
-      {clientId ? (
-        <div className="flex justify-center">
-          <div ref={buttonContainerRef} className="w-full flex justify-center" />
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() =>
-            toast.info("Set VITE_GOOGLE_CLIENT_ID in frontend/.env to enable Google login.")
-          }
-          className="w-full flex items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 text-white text-sm font-medium py-2.5 px-4 transition"
-        >
-          <span>{mode === "signup" ? "Sign up with Google" : "Continue with Google"}</span>
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={handleGoogleClick}
+        className="w-full flex items-center justify-center gap-3 rounded-lg bg-white hover:bg-gray-100 text-gray-800 text-sm font-medium py-2.5 px-4 shadow-sm transition cursor-pointer"
+      >
+        <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="#4285F4"
+            d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+          />
+          <path
+            fill="#34A853"
+            d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+          />
+          <path
+            fill="#FBBC05"
+            d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+          />
+          <path
+            fill="#EA4335"
+            d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+          />
+        </svg>
+        <span>{mode === "signup" ? "Sign up with Google" : "Continue with Google"}</span>
+      </button>
     </div>
   );
 };
