@@ -1,60 +1,135 @@
-# Complete Auth
+# Ping Me — Complete Auth & Async Notification Platform
 
-React/Vite frontend with an Express/MongoDB authentication API.
+A full-stack MERN authentication and notification application featuring **Email/Password Auth**, **OTP Email Verification**, **Google OAuth 2.0 (Authorization Code + OIDC)**, **Web Push Notifications**, and **Asynchronous Message Queuing with RabbitMQ**.
 
-## Run locally
+---
 
-1. Install the backend dependencies from the repository root:
+## Features
 
-   ```powershell
-   npm install
-   ```
+- **Authentication & Security**
+  - Email & password signup/login with `bcrypt` hashing and `httpOnly` JWT cookies.
+  - Token versioning for session invalidation.
+  - **6-digit OTP** email verification and password reset flow.
+  - **Google OAuth 2.0 Authorization Code + OIDC** (`initCodeClient` popup → backend `code` exchange for `access_token` & `id_token` → `verifyIdToken`).
+- **Ping Notifications**
+  - Send pings using a friend's **Ping ID** (e.g., `amanjais160`) or full email.
+  - **Web Push Notifications** via `web-push` (VAPID) and a browser Service Worker (`sw.js`).
+  - **Automatic Email Fallback** via **Brevo API** when the recipient has no active push subscription.
+  - **Asynchronous Queueing** with **RabbitMQ** (`amqplib`) so `POST /api/ping/send` responds immediately (`202 Accepted`) while a background consumer delivers the push/email.
 
-2. Copy `.env.example` to `.env` and fill in the MongoDB, JWT, and SMTP values.
-3. Install the frontend dependencies and set its API URL:
+---
 
-   ```powershell
-   cd frontend
-   npm install
-   Copy-Item .env.example .env
-   npm run dev
-   ```
+## System Architecture
 
-4. In another terminal at the repository root, start the backend:
+```mermaid
+flowchart LR
+    User["End User (Browser)"] -->|React + Vite :5173| FE["Frontend"]
+    FE -->|REST API + Cookies :5000| BE["Express Backend"]
+    BE --> DB[(MongoDB)]
+    BE -->|Code Exchange| Google["Google OAuth 2.0"]
+    BE -->|Publish Job| RMQ["RabbitMQ (CloudAMQP)"]
+    RMQ -->|Consume Job| Worker["Ping Consumer"]
+    Worker -->|1. Web Push| Push["Browser Push Service (FCM / Autopush)"]
+    Push --> SW["Service Worker (sw.js)"]
+    Worker -->|2. Fallback Email| Brevo["Brevo Email API"]
+```
 
-   ```powershell
-   npm run dev
-   ```
+---
 
-The frontend runs at `http://localhost:5173`; the backend defaults to port `5000`.
+## Google OAuth 2.0 (Authorization Code + OIDC) Flow
 
-## Deploy the backend to Render
+```mermaid
+sequenceDiagram
+    actor User as End User (Browser)
+    participant FE as Frontend (localhost:5173)
+    participant Google as Google OAuth 2.0 Server
+    participant BE as Backend (localhost:5000)
+    participant DB as MongoDB
 
-Create a Render Web Service connected to this repository. Leave **Root Directory**
-blank, set the build command to `npm install`, and the start command to
-`npm start`.
+    User->>FE: Clicks "Continue / Sign up with Google"
+    FE->>Google: initCodeClient.requestCode() (scope: openid email profile)
+    User->>Google: Selects account & consents in popup
+    Google-->>FE: Returns one-time Authorization Code (response.code)
+    FE->>BE: POST /api/auth/google { code }
+    BE->>Google: googleClient.getToken(code) + GOOGLE_CLIENT_SECRET
+    Google-->>BE: Returns { access_token, id_token }
+    BE->>BE: verifyIdToken(id_token, GOOGLE_CLIENT_ID)
+    BE->>DB: Find or create user by email
+    DB-->>BE: User record
+    BE-->>FE: Set-Cookie (jwt) + 200 OK JSON user object
+```
 
-Add these environment variables in Render:
+---
 
-- `NODE_ENV=production`
-- `MONGO_DB_URI` — your MongoDB Atlas connection string
-- `JWT_SECRET` — a long, random secret
-- `FRONTEND_ORIGINS` — the frontend origin, for example
-  `https://your-project.vercel.app`. Separate multiple exact origins with commas.
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SENDER_EMAIL` — required
-  for email verification and password-reset emails.
+## Tech Stack
 
-Render supplies `PORT`. Do not commit `.env` or put secrets in frontend variables.
-Free Render services sleep when idle and can take about a minute to wake.
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, Axios, React Router, React Toastify
+- **Backend:** Node.js, Express, MongoDB (Mongoose), JWT, `google-auth-library`, `web-push`, `amqplib`
+- **Services:** Google Cloud OAuth 2.0, CloudAMQP (RabbitMQ), Brevo (Transactional Email), MongoDB Atlas
 
-## Deploy the frontend to Vercel
+---
 
-Import the same repository into Vercel and set **Root Directory** to `frontend`.
-Use `npm run build` as the build command and `dist` as the output directory.
-The included `frontend/vercel.json` rewrites app routes to the SPA entry point.
+## Installation & Setup Guide
 
-Set `VITE_BACKEND_URL` to your Render service URL, without a trailing slash, in
-Vercel's project environment variables, then redeploy. The frontend uses this
-setting for both the auth context and Redux API and falls back to
-`https://complete-auth-rj5k.onrender.com` in production if the setting is
-missing or points to localhost.
+### 1. Clone & Install Dependencies
+
+```bash
+git clone <your-repo-url>
+cd Complete-AUTH
+
+# Install backend dependencies
+npm install
+
+# Install frontend dependencies
+cd frontend
+npm install
+cd ..
+```
+
+### 2. Configure Backend Environment (`.env`)
+
+Create a `.env` file in the project root:
+
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
+
+# Google OAuth 2.0
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+
+# Web Push (VAPID)
+VAPID_PUBLIC_KEY=your_vapid_public_key
+VAPID_PRIVATE_KEY=your_vapid_private_key
+VAPID_SUBJECT=mailto:admin@pingme.app
+
+# Brevo Email API
+BREVO_API_KEY=your_brevo_api_key
+SENDER_EMAIL=your_verified_sender_email
+
+# RabbitMQ (CloudAMQP Free Tier)
+RABBITMQ_URL=amqps://user:pass@host/vhost
+```
+
+### 3. Configure Frontend Environment (`frontend/.env`)
+
+```env
+VITE_BACKEND_URL=http://localhost:5000
+VITE_GOOGLE_CLIENT_ID=your_google_client_id
+VITE_VAPID_PUBLIC_KEY=your_vapid_public_key
+```
+
+### 4. Run the Application
+
+```bash
+# Start Backend (from root)
+npm run dev
+
+# Start Frontend (from frontend/)
+cd frontend
+npm run dev
+```
+
+- Frontend runs on `http://localhost:5173`
+- Backend runs on `http://localhost:5000`
