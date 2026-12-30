@@ -1,6 +1,7 @@
 import * as webpush from "web-push";
 import User from "../models/user.models.js";
 import { buildEmailTemplate, createMailOptions, sendEmail } from "../utils/mailer.js";
+import { publishPingNotification } from "../utils/rabbitmq.js";
 
 const configureWebPush = () => {
   const publicKey = process.env.VAPID_PUBLIC_KEY;
@@ -43,20 +44,28 @@ export const subscribePush = async (req, res) => {
   }
 };
 
-export const sendPing = async (req, res) => {
-  try {
-    const { recipientEmail, recipientName, message } = req.body;
-    const sender = req.user;
-
-    if (!recipientEmail || !message?.trim()) {
-      return res.status(400).json({
-        message: "Recipient email and message are required",
-        success: false,
-      });
-    }
+export async function deliverPingNotification({
+  recipientEmail,
+  recipientName,
+  senderFullName,
+  senderEmail,
+  message,
+}) {
+  const sender = { fullName: senderFullName, email: senderEmail };
 
     const cleanMessage = message.trim();
-    const recipientUser = await User.findOne({ email: recipientEmail.trim().toLowerCase() });
+    const cleanIdentifier = recipientEmail.trim();
+    const recipientUser = cleanIdentifier.includes("@")
+      ? await User.findOne({ email: cleanIdentifier.toLowerCase() })
+      : await User.findOne({
+          email: {
+            $regex: new RegExp(
+              `^${cleanIdentifier.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}@`,
+              "i"
+            ),
+          },
+        });
+    const targetEmail = recipientUser?.email || cleanIdentifier;
 
     const subCount = recipientUser?.pushSubscriptions?.length || 0;
     const webPushReady = configureWebPush();
@@ -95,11 +104,11 @@ export const sendPing = async (req, res) => {
       }
 
       let emailSent = false;
-      if (!pushSent) {
-        console.log(`[Ping] Falling back to email for ${recipientEmail}`);
+      if (!pushSent && targetEmail.includes("@")) {
+        console.log(`[Ping] Falling back to email for ${targetEmail}`);
         const displayName = recipientName || recipientUser?.fullName || "there";
         const mailOptions = createMailOptions({
-          to: recipientEmail.trim(),
+          to: targetEmail,
           subject: `${sender.fullName} pinged you on Ping Me`,
           text: `${sender.fullName} sent you a ping: "${cleanMessage}"`,
           html: buildEmailTemplate({
@@ -112,20 +121,55 @@ export const sendPing = async (req, res) => {
         emailSent = await sendEmail(mailOptions);
       }
 
-      if (!pushSent && !emailSent) {
-        return res.status(500).json({
-          message: "Could not deliver ping via push or email",
-          success: false,
-        });
-      }
+  return { pushSent, emailSent };
+}
 
-      res.status(200).json({
-        message: pushSent ? "Ping sent to their device!" : "Ping sent via email!",
-        delivery: pushSent ? "push" : "email",
+export const sendPing = async (req, res) => {
+  try {
+    const { recipientEmail, recipientPingId, recipientName, message } = req.body;
+    const recipient = (recipientPingId || recipientEmail || "").trim();
+    const sender = req.user;
+
+    if (!recipient || !message?.trim()) {
+      return res.status(400).json({
+        message: "Recipient Ping ID and message are required",
+        success: false,
+      });
+    }
+
+    const jobPayload = {
+      recipientEmail: recipient,
+      recipientName,
+      senderFullName: sender.fullName,
+      senderEmail: sender.email,
+      message: message.trim(),
+    };
+
+    const queued = await publishPingNotification(jobPayload);
+    if (queued) {
+      return res.status(202).json({
+        message: "Ping queued for delivery!",
+        delivery: "queued",
         success: true,
       });
-    } catch (error) {
-      console.error("Error in sendPing:", error);
-      res.status(500).json({ message: "Failed to send ping", success: false });
     }
-  };
+
+    const { pushSent, emailSent } = await deliverPingNotification(jobPayload);
+
+    if (!pushSent && !emailSent) {
+      return res.status(500).json({
+        message: "Could not deliver ping via push or email",
+        success: false,
+      });
+    }
+
+    res.status(200).json({
+      message: pushSent ? "Ping sent to their device!" : "Ping sent via email!",
+      delivery: pushSent ? "push" : "email",
+      success: true,
+    });
+  } catch (error) {
+    console.error("Error in sendPing:", error);
+    res.status(500).json({ message: "Failed to send ping", success: false });
+  }
+};

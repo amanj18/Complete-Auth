@@ -116,7 +116,7 @@ const Ping = () => {
       return;
     }
     if (!recipientEmail.trim() || !message.trim()) {
-      toast.error("Please enter a recipient email and a message.");
+      toast.error("Please enter a Ping ID and a message.");
       return;
     }
 
@@ -156,31 +156,30 @@ const Ping = () => {
               type="button"
               onClick={handleEnablePush}
               disabled={enablingPush || pushEnabled}
-              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition ${
-                pushEnabled
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition ${pushEnabled
                   ? "border-emerald-300/30 bg-emerald-400/15 text-emerald-100 cursor-default"
                   : "border-[var(--color-accent)]/30 bg-emerald-400/15 hover:bg-emerald-400/25 text-emerald-100 cursor-pointer disabled:opacity-50"
-              }`}
+                }`}
             >
               {pushEnabled ? <FaCheck /> : <FaBell />}
               {enablingPush
                 ? "Enabling..."
                 : pushEnabled
-                ? "Alerts Enabled"
-                : "Enable Alerts"}
+                  ? "Alerts Enabled"
+                  : "Enable Alerts"}
             </button>
           </div>
 
           <form onSubmit={handleSendPing} className="space-y-4">
             <div>
               <label className="block text-xs font-medium text-white/80 mb-1.5">
-                Friend&apos;s Email
+                Friend&apos;s Ping ID
               </label>
               <input
-                type="email"
+                type="text"
                 value={recipientEmail}
                 onChange={(e) => setRecipientEmail(e.target.value)}
-                placeholder="friend@example.com"
+                placeholder="e.g. aman1234"
                 className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white placeholder-white/40 focus:border-[var(--color-accent)] focus:outline-none"
                 required
               />
