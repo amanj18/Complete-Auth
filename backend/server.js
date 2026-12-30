@@ -26,16 +26,13 @@ const configuredOrigins = process.env.FRONTEND_ORIGINS
 
 const allowedOrigins = new Set([
   'http://localhost:5173',
-  'https://complete-auth-check.vercel.app',
-  'https://complete-auth-jp9tdocig-amanjais160-8974s-projects.vercel.app',
+  'https://pingme-now.vercel.app',
   ...configuredOrigins,
 ]);
 
-const vercelPreviewPattern = /^https:\/\/complete-auth-[a-z0-9-]+-amanjais160-8974s-projects\.vercel\.app$/;
-
 app.use(cors({
   origin: function (origin, callback) {
-      if (!origin || allowedOrigins.has(origin) || vercelPreviewPattern.test(origin)) {
+      if (!origin || allowedOrigins.has(origin)) {
         callback(null, true);
       } else {
         callback(new Error(`CORS blocked for origin: ${origin}`));
