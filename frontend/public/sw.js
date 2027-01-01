@@ -11,8 +11,10 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
-      icon: "/vite.svg",
-      badge: "/vite.svg",
+      icon: "/favicon.svg",
+      badge: "/favicon.svg",
+      tag: "ping-me",
+      renotify: true,
       data: { url: data.url || "/" },
     })
   );
