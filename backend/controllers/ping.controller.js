@@ -121,6 +121,50 @@ export async function deliverPingNotification({
         emailSent = await sendEmail(mailOptions);
       }
 
+  if (pushSent || emailSent) {
+    const now = new Date();
+    await User.findOneAndUpdate(
+      { email: senderEmail.toLowerCase() },
+      {
+        $push: {
+          pingHistory: {
+            $each: [
+              {
+                direction: "sent",
+                peerEmail: targetEmail,
+                peerName: recipientUser?.fullName || recipientName || "",
+                message: cleanMessage,
+                createdAt: now,
+              },
+            ],
+            $position: 0,
+            $slice: 10,
+          },
+        },
+      }
+    );
+
+    if (recipientUser) {
+      await User.findByIdAndUpdate(recipientUser._id, {
+        $push: {
+          pingHistory: {
+            $each: [
+              {
+                direction: "received",
+                peerEmail: senderEmail,
+                peerName: senderFullName || "",
+                message: cleanMessage,
+                createdAt: now,
+              },
+            ],
+            $position: 0,
+            $slice: 10,
+          },
+        },
+      });
+    }
+  }
+
   return { pushSent, emailSent };
 }
 
@@ -171,5 +215,31 @@ export const sendPing = async (req, res) => {
   } catch (error) {
     console.error("Error in sendPing:", error);
     res.status(500).json({ message: "Failed to send ping", success: false });
+  }
+};
+
+export const getPingHistory = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).select("pingHistory");
+    res.status(200).json({
+      history: user?.pingHistory || [],
+      success: true,
+    });
+  } catch (error) {
+    console.error("Error in getPingHistory:", error);
+    res.status(500).json({ message: "Failed to fetch ping history", success: false });
+  }
+};
+
+export const clearPingHistory = async (req, res) => {
+  try {
+    await User.findByIdAndUpdate(req.user._id, { $set: { pingHistory: [] } });
+    res.status(200).json({
+      message: "Ping history cleared",
+      success: true,
+    });
+  } catch (error) {
+    console.error("Error in clearPingHistory:", error);
+    res.status(500).json({ message: "Failed to clear ping history", success: false });
   }
 };

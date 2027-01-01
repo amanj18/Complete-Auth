@@ -70,6 +70,15 @@ const userSchema = new mongoose.Schema({
             },
         },
     ],
+    pingHistory: [
+        {
+            direction: { type: String, enum: ["sent", "received"], required: true },
+            peerEmail: { type: String, required: true },
+            peerName: { type: String, default: "" },
+            message: { type: String, required: true },
+            createdAt: { type: Date, default: Date.now },
+        },
+    ],
     // createdAt , updatedAt => Member since <createdAt>
 }, { timestamps: true, });
 

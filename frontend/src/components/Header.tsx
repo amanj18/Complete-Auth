@@ -15,7 +15,7 @@ const Header = () => {
     if (!isLoggedIn) {
       navigate("/login");
     } else {
-      navigate("/profile");
+      navigate("/ping-history");
     }
   };
 
@@ -53,7 +53,7 @@ const Header = () => {
                   className="min-h-12 cursor-pointer rounded-full border border-white/20 bg-white/[0.06] px-7 font-medium text-white/90 backdrop-blur-md transition duration-300 hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/70"
                   onClick={handleGetStarted}
                 >
-                  {t("home.goToProfile")}
+                  Latest Pings
                 </button>
               </>
             ) : (

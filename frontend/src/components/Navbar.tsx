@@ -17,7 +17,14 @@ const Navbar = () => {
         className="group flex items-center gap-2.5 text-xl font-bold tracking-tight text-white cursor-pointer select-none"
         onClick={() => navigate("/")}
       >
-        <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400/25 to-teal-500/25 border border-emerald-300/30 shadow-lg shadow-emerald-950/30 transition-transform duration-300 group-hover:scale-105">
+        <span
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate("/ping-history");
+          }}
+          title="View Ping History"
+          className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400/25 to-teal-500/25 border border-emerald-300/30 shadow-lg shadow-emerald-950/30 transition-transform duration-300 group-hover:scale-105"
+        >
           <svg
             viewBox="0 0 32 32"
             fill="none"

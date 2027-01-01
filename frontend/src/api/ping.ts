@@ -17,3 +17,9 @@ export const sendPingMessage = (
   axios.post(`${backendUrl}/api/ping/send`, payload, {
     withCredentials: true,
   });
+
+export const getPingHistory = (backendUrl: string) =>
+  axios.get(`${backendUrl}/api/ping/history`, { withCredentials: true });
+
+export const clearPingHistory = (backendUrl: string) =>
+  axios.delete(`${backendUrl}/api/ping/history`, { withCredentials: true });
