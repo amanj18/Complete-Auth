@@ -5,20 +5,20 @@ import { clearPingHistory, getPingHistory, sendPing, subscribePush } from "../co
 
 const router = express.Router();
 
-const pingLimiter = rateLimit({
-  windowMs: 60 * 1000, // 1 minute
-  max: 60, // max 60 pings per minute per user
-  keyGenerator: (req) => req.user?._id?.toString() || req.ip,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    message: "Too many pings! Please wait a minute before sending more.",
-    success: false,
-  },
-});
+// const pingLimiter = rateLimit({
+//   windowMs: 60 * 1000, // 1 minute
+//   max: 60, // max 60 pings per minute per user
+//   keyGenerator: (req) => req.user?._id?.toString() || req.ip,
+//   standardHeaders: true,
+//   legacyHeaders: false,
+//   message: {
+//     message: "Too many pings! Please wait a minute before sending more.",
+//     success: false,
+//   },
+// });
 
 router.post("/subscribe", verifyToken, subscribePush);
-router.post("/send", verifyToken, pingLimiter, sendPing);
+router.post("/send", verifyToken, sendPing);
 router.get("/history", verifyToken, getPingHistory);
 router.delete("/history", verifyToken, clearPingHistory);
 
