@@ -1,4 +1,5 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
+import { getPingHistory } from "../api/ping";
 import { FaRegFaceSmileBeam } from "react-icons/fa6";
 import { FaArrowRight, FaCheck, FaEnvelope, FaUser } from "react-icons/fa";
 import logo from "../assets/images/auth-logo.png";
@@ -7,9 +8,33 @@ import { t } from "../common/i18n";
 import { useNavigate } from "react-router-dom";
 
 const Header = () => {
-  const { userData, isLoggedIn } = useContext(AppContent);
+  const { backendUrl, userData, isLoggedIn } = useContext(AppContent);
   const [avatarError, setAvatarError] = useState(false);
+  const [topContact, setTopContact] = useState<{ name: string; email: string } | null>(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isLoggedIn || !backendUrl) return;
+    getPingHistory(backendUrl)
+      .then(({ data }) => {
+        const list = data?.history || [];
+        if (list.length === 0) return;
+        const counts = new Map<string, { count: number; name: string; email: string }>();
+        for (const item of list) {
+          const key = item.peerEmail;
+          const prev = counts.get(key) || {
+            count: 0,
+            name: item.peerName || item.peerEmail.split("@")[0],
+            email: item.peerEmail,
+          };
+          prev.count += item.direction === "sent" ? 2 : 1;
+          counts.set(key, prev);
+        }
+        const best = [...counts.values()].sort((a, b) => b.count - a.count)[0];
+        if (best) setTopContact({ name: best.name, email: best.email });
+      })
+      .catch(() => {});
+  }, [backendUrl, isLoggedIn]);
 
   const handleGetStarted = () => {
     if (!isLoggedIn) {
@@ -151,27 +176,41 @@ const Header = () => {
                 </div>
               </div>
 
-              <div className="mt-6 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.06] p-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-300/10 text-emerald-200">
-                  <FaEnvelope />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-white">
-                    {t("home.emailAddress")}
-                  </p>
-                  <p className="text-xs text-sky-100/60">
-                    {isLoggedIn
-                      ? userData?.isAccountVerified
-                        ? t("home.emailVerified")
-                        : t("home.emailNeedsVerification")
-                      : t("home.verifyEmailToStart")}
-                  </p>
+              <div
+                onClick={() => {
+                  if (!isLoggedIn) {
+                    navigate("/login");
+                  } else if (topContact) {
+                    const pingId = topContact.email.split("@")[0];
+                    navigate(`/ping?pingId=${encodeURIComponent(pingId)}`);
+                  } else {
+                    navigate("/ping");
+                  }
+                }}
+                className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-emerald-400/20 bg-emerald-500/10 px-4 py-3 cursor-pointer hover:bg-emerald-500/15 transition"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="relative flex h-2.5 w-2.5 shrink-0">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300/85">
+                      {isLoggedIn && topContact ? "Quick Ping" : "Ping Me"}
+                    </p>
+                    <p className="text-sm font-semibold text-white truncate">
+                      {isLoggedIn
+                        ? topContact
+                          ? topContact.name
+                          : "Send your first ping"
+                        : t("home.verifyEmailToStart")}
+                    </p>
+                  </div>
                 </div>
-                {isLoggedIn && userData?.isAccountVerified && (
-                  <FaCheck
-                    aria-label={t("home.verifiedLabel")}
-                    className="text-emerald-300"
-                  />
+                {isLoggedIn && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/20 px-3 py-1 text-xs font-medium text-emerald-200 shrink-0">
+                    Ping <FaArrowRight className="text-[10px]" />
+                  </span>
                 )}
               </div>
             </div>
