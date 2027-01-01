@@ -83,7 +83,7 @@ export async function deliverPingNotification({
         const validSubscriptions = [];
         for (const sub of recipientUser.pushSubscriptions) {
           try {
-            await webpush.sendNotification(sub, payload);
+            await webpush.sendNotification(sub, payload, { TTL: 86400 });
             console.log(`[Ping] Web push delivered to ${sub.endpoint?.slice(0, 45)}...`);
             validSubscriptions.push(sub);
             pushSent = true;

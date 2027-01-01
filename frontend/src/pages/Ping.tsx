@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { FaBell, FaCheck, FaPaperPlane } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { AppContent } from "../context/AppContext";
@@ -28,8 +28,11 @@ function urlBase64ToUint8Array(base64String: string) {
 const Ping = () => {
   const { backendUrl, isLoggedIn } = useContext(AppContent);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
-  const [recipientEmail, setRecipientEmail] = useState("");
+  const [recipientEmail, setRecipientEmail] = useState(
+    () => searchParams.get("pingId") || ""
+  );
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [enablingPush, setEnablingPush] = useState(false);

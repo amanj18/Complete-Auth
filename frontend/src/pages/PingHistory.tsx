@@ -129,9 +129,34 @@ const PingHistory: React.FC = () => {
                         {item.peerName || item.peerEmail}
                       </span>
                     </div>
-                    <span className="text-[11px] text-white/50">
-                      {new Date(item.createdAt).toLocaleString()}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] text-white/50">
+                        {new Date(item.createdAt).toLocaleString()}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const pingId = item.peerEmail.split("@")[0];
+                          navigate(`/ping?pingId=${encodeURIComponent(pingId)}`);
+                        }}
+                        title={`Ping ${item.peerName || item.peerEmail}`}
+                        aria-label={`Ping ${item.peerName || item.peerEmail}`}
+                        className="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/25 transition cursor-pointer"
+                      >
+                        <svg
+                          className="w-3.5 h-3.5"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="m22 2-7 20-4-9-9-4Z" />
+                          <path d="M22 2 11 13" />
+                        </svg>
+                      </button>
+                    </div>
                   </div>
                   <p className="text-sm text-white/85 break-words">{item.message}</p>
                 </div>
