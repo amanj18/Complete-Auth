@@ -13,9 +13,11 @@ A full-stack MERN authentication and notification application featuring **Email/
   - **Google OAuth 2.0 Authorization Code + OIDC** (`initCodeClient` popup → backend `code` exchange for `access_token` & `id_token` → `verifyIdToken`).
 - **Ping Notifications**
   - Send pings using a friend's **Ping ID** (e.g., `amanjais160`) or full email.
-  - **Web Push Notifications** via `web-push` (VAPID) and a browser Service Worker (`sw.js`).
+  - **Web Push Notifications** via `web-push` (VAPID) with `topic: "ping-me"` collapsing and Service Worker (`sw.js`) `tag: "ping-me"` grouping.
   - **Automatic Email Fallback** via **Brevo API** when the recipient has no active push subscription.
   - **Asynchronous Queueing** with **RabbitMQ** (`amqplib`) so `POST /api/ping/send` responds immediately (`202 Accepted`) while a background consumer delivers the push/email.
+  - **Latest Pings (`/ping-history`):** Stores the last 10 sent & received pings per user (`$slice: 10`) with one-click **Quick Ping** pre-fill and **Clear All**.
+  - **Home Page Quick Ping:** Personalized card showing your most-pinged contact for one-tap pinging.
 
 ---
 
@@ -32,6 +34,36 @@ flowchart LR
     Worker -->|1. Web Push| Push["Browser Push Service (FCM / Autopush)"]
     Push --> SW["Service Worker (sw.js)"]
     Worker -->|2. Fallback Email| Brevo["Brevo Email API"]
+```
+
+---
+
+## Message Queue (RabbitMQ) Working Flow
+
+```mermaid
+sequenceDiagram
+    actor Sender as Sender (Browser)
+    participant API as Express API (/api/ping/send)
+    participant RMQ as RabbitMQ (ping_notifications)
+    participant Worker as Ping Consumer (deliverPingNotification)
+    participant Push as FCM / Autopush
+    participant SW as Recipient Service Worker (sw.js)
+    participant DB as MongoDB (pingHistory)
+
+    Sender->>API: POST /api/ping/send { recipientEmail, message }
+    API->>RMQ: Publish job (persistent: true)
+    API-->>Sender: 202 Accepted { delivery: "queued" }
+    RMQ->>Worker: Consume job (prefetch: 1)
+    Worker->>DB: Lookup recipient by Ping ID or email
+    alt Has Push Subscription
+        Worker->>Push: webpush.sendNotification (topic: "ping-me")
+        Push->>SW: Push event
+        SW->>SW: showNotification (tag: "ping-me")
+    else No Push Subscription
+        Worker->>Worker: Fallback to Brevo Email API
+    end
+    Worker->>DB: Save to sender & recipient pingHistory ($slice: 10)
+    Worker->>RMQ: ch.ack(msg)
 ```
 
 ---
